@@ -1093,6 +1093,10 @@ function hashImport(){const h=decodeURIComponent(location.hash||'');if(!/JB1-/.t
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
  if(u)setTimeout(()=>toast(save.unlocked>before?`${save.unlocked}단계까지 이어받았어요`:'기록이 이미 들어와 있어요'),300)}
 hashImport();
+/* 1회 복구(2026-12-09): 앱 주소 기록이 Claude 링크와 달라진 것을 맞춤. 홈 화면 앱이거나 이미 플레이한 기기에서만, 12월 12일까지만 */
+(()=>{const app=/github\.io$|^localhost$/.test(location.hostname),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(!app||save.r38||Date.now()>Date.UTC(2026,11,12)||!(sa||save.unlocked>1))return;save.r38=1;const b=save.unlocked;importCode('JB1-eyJ1IjozOCwicyI6IjEzMzMxMjEzMjMzMzExMTMzMTMxMjMyMjAiLCJpIjpbNzgsODUsMTgsMzcsMjAsOCw3NSwyNzAsMCwwXSwiZyI6MTMsIm0iOjF9');
+ if(save.unlocked>b)setTimeout(()=>toast(save.unlocked+'단계까지 이어서 할 수 있어요','아이템·이동권도 맞춰 두었어요'),500);else persist()})();
 $('#bReset').onclick=()=>modal(`<h2>처음부터 새로 하기</h2><p>지금 기록: ${save.unlocked}단계까지 열림</p><p>1단계부터 다시 시작할까요? 단계와 별 기록이 지워져요.</p>
  <button class="btn" data-act="reset1">아이템은 두고 새로 시작</button><button class="btn alt" data-act="reset2">아이템까지 모두 새로 시작</button><button class="btn alt" data-act="close">그냥 이어서 할게요</button>`);
 const SPK=on=>`<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#ffe39f"/>${on?'<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#ffe39f" stroke-width="2" stroke-linecap="round"/>':'<path d="M16 9l6 6M22 9l-6 6" stroke="#ff6b7d" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
