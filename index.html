@@ -313,7 +313,7 @@ async function cloudInit(){try{if(!window.claude||typeof claude.use!=='function'
   const id=await us.id();if(!id)return;CDB=db;const ref=db.doc('data/users/'+id+'/save');
   const before=JSON.stringify([save.unlocked,save.stars]);
   try{const sn=await within(ref.get(),10000);if(sn.exists)mergeSave(sn.data())}catch(e){if(e&&e.code==='timeout')return}
-  try{const g=await within(db.doc('config/grant').get(),8000);if(g.exists){const d=g.data()||{};const n=Math.min(9999,d.unlocked|0);if(n>save.unlocked&&!(save.grantUsed>=n)){save.unlocked=n;save.grantUsed=n;toast(n+'단계까지 열었어요','예전 기록을 이어서 할 수 있어요')}}}catch(e){}
+  try{const g=await within(db.doc('config/grant').get(),8000);if(g.exists){const d=g.data()||{};const n=Math.min(9999,d.unlocked|0);if(n>save.unlocked&&(d.id?save.grantId!==d.id:!(save.grantUsed>=n))){save.unlocked=n;save.grantUsed=n;if(d.id)save.grantId=d.id;persist();toast(n+'단계까지 열었어요','예전 기록을 이어서 할 수 있어요')}}}catch(e){}
   CREF=ref;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}cloudPush();
   if(JSON.stringify([save.unlocked,save.stars])!==before){homeRefresh();if($('#map').classList.contains('on'))buildMap()}
   if(typeof updItems==='function'&&$('#game').classList.contains('on')){updItems();updGauge()}
