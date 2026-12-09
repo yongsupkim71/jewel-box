@@ -255,7 +255,9 @@ const ITEMS=[
  {id:'swap',name:'바꾸기',d:'이동 횟수 없이 아무 두 보석이나 자리를 바꿔요 (안 맞아도 돼요)',tgt:1,w:2,svg:'<path d="M5 8.5h12.5l-3.2-3.2M19 15.5H6.5l3.2 3.2" fill="none" stroke="#7af0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="15.5" r="3" fill="#ff7aa8" stroke="#5a2a06" stroke-width=".8"/><circle cx="19.5" cy="8.5" r="3" fill="#ffe14d" stroke="#5a2a06" stroke-width=".8"/>'},
  {id:'wand',name:'요술봉',d:'판 위 보석 3개를 줄무늬·폭탄 보석으로 바꿔 줘요',tgt:0,w:1,svg:'<path d="M3.5 20.5L14 10" stroke="#5a2a06" stroke-width="3.4" stroke-linecap="round"/><path d="M3.5 20.5L14 10" stroke="#f3eefa" stroke-width="1.7" stroke-linecap="round"/><path d="M17 1.8l1.3 3.2 3.4.3-2.6 2.2.8 3.3-2.9-1.8-2.9 1.8.8-3.3-2.6-2.2 3.4-.3z" fill="#ffe14d" stroke="#7a4a10" stroke-width=".9" stroke-linejoin="round"/><circle cx="8" cy="5" r="1.2" fill="#7af0ff"/><circle cx="21" cy="15" r="1.1" fill="#ff7aa8"/>'},
  {id:'shuffle',name:'섞기',d:'보석판을 새로 섞어요',tgt:0,w:3,svg:'<g fill="none" stroke="#ffe39f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></g>'},
- {id:'moves',name:'이동+5',d:'남은 이동 횟수를 5번 늘려요',tgt:0,w:3,svg:'<circle cx="12" cy="12" r="10" fill="#f0c36a" stroke="#5a2a06" stroke-width="1.2"/><path d="M6.5 12h6M9.5 9v6" stroke="#4a2306" stroke-width="2.2" stroke-linecap="round"/><path d="M17.8 8.5h-3.3l-.4 3.1c.5-.4 1.1-.5 1.6-.5 1.3 0 2.2 1 2.2 2.2s-1 2.3-2.4 2.3c-.8 0-1.5-.3-2-.9" fill="none" stroke="#4a2306" stroke-width="1.6" stroke-linecap="round"/>'}
+ {id:'moves',name:'이동+5',d:'남은 이동 횟수를 5번 늘려요',tgt:0,w:3,svg:'<circle cx="12" cy="12" r="10" fill="#f0c36a" stroke="#5a2a06" stroke-width="1.2"/><path d="M6.5 12h6M9.5 9v6" stroke="#4a2306" stroke-width="2.2" stroke-linecap="round"/><path d="M17.8 8.5h-3.3l-.4 3.1c.5-.4 1.1-.5 1.6-.5 1.3 0 2.2 1 2.2 2.2s-1 2.3-2.4 2.3c-.8 0-1.5-.3-2-.9" fill="none" stroke="#4a2306" stroke-width="1.6" stroke-linecap="round"/>'},
+ {id:'moves10',name:'이동+10',d:'남은 이동 횟수를 10번 늘려요',tgt:0,w:2,svg:'<circle cx="12" cy="12" r="10.5" fill="#ffb347" stroke="#5a2a06" stroke-width="1.2"/><text x="12" y="16.2" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10.5" fill="#3a1a04">+10</text>'},
+ {id:'moves15',name:'이동+15',d:'남은 이동 횟수를 15번 늘려요',tgt:0,w:1,svg:'<circle cx="12" cy="12" r="10.5" fill="#ff7a59" stroke="#5a2a06" stroke-width="1.2"/><text x="12" y="16.2" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10.5" fill="#3a1a04">+15</text>'}
 ];
 const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 const svgOf=id=>`<svg viewBox="0 0 24 24">${IT[id].svg}</svg>`;
@@ -273,7 +275,7 @@ function load(){const def={v:3,unlocked:1,stars:{},best:{},inv:{hammer:2,bomb:1,
    if(!s)s=o;else{s.unlocked=Math.max(s.unlocked||1,o.unlocked||1);s.stars=s.stars||{};for(const L in(o.stars||{}))s.stars[L]=Math.max(s.stars[L]||0,o.stars[L])}}
   fresh=!s}
  s=Object.assign({},def,s||{});if(fresh)s.g9=1;
- s.stars=s.stars||{};s.best=s.best||{};s.inv=Object.assign({hammer:0,bomb:0,bolt:0,shuffle:0,moves:0,laser:0,swap:0,wand:0},fresh?def.inv:{},s.inv||{});
+ s.stars=s.stars||{};s.best=s.best||{};s.inv=Object.assign({hammer:0,bomb:0,bolt:0,shuffle:0,moves:0,laser:0,swap:0,wand:0,moves10:0,moves15:0},fresh?def.inv:{},s.inv||{});
  if(s.inv.rainbow){s.inv.bolt+=s.inv.rainbow}delete s.inv.rainbow;
  s.unlocked=Math.max(1,s.unlocked|0);s.gauge=Math.min(GMAX-1,Math.max(0,s.gauge|0));s.v=3;
  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
@@ -284,6 +286,9 @@ let CDB=null,CREF=null,cBusy=false,cDirty=false,cTimer=null,cDone=false;
 let early=false;
 /* 9차: 새 아이템 3종을 기존 사용자에게 1개씩 선물 (한 번만) */
 let gift9=false;if(!save.g9){save.g9=1;save.inv.laser++;save.inv.swap++;save.inv.wand++;gift9=true;early=true;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+/* 14차: 큰 이동 아이템 선물 (한 번만) */
+let gift14=false;if(!save.g14){save.g14=1;save.inv.moves10=(save.inv.moves10||0)+2;save.inv.moves15=(save.inv.moves15||0)+1;gift14=save.unlocked>1;early=true;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+const MV={moves:5,moves10:10,moves15:15},MVIDS=['moves','moves10','moves15'],mvTotal=()=>MVIDS.reduce((a,id)=>a+(save.inv[id]||0),0);
 function persist(){if(FAST)return;if(cDone)save.t=Date.now();else early=true;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}
  if(CREF){clearTimeout(cTimer);cTimer=setTimeout(cloudPush,1200)}}
 async function cloudPush(){if(!CREF)return;if(cBusy){cDirty=true;return}cBusy=true;
@@ -620,8 +625,8 @@ async function trySwap(r1,c1,r2,c2){
 function gainItem(id,x,y){save.inv[id]=(save.inv[id]||0)+1;persist();if(FAST)return;
  toast(`${IT[id].name} 획득!`,IT[id].d);sfx.item();buzz(20);flyItem(id,x,y)}
 function flyItem(id,x,y){const el=document.createElement('div');el.className='fly';el.innerHTML=svgOf(id);el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);
- setTimeout(()=>{const b=document.querySelector(`[data-it="${id}"]`);if(b){const r=b.getBoundingClientRect();el.style.transform=`translate(${r.left+r.width/2-x}px,${r.top+r.height/2-y}px) scale(.55)`;el.style.opacity='0'}},380);
- setTimeout(()=>{el.remove();updItems();const b=document.querySelector(`[data-it="${id}"]`);if(b)b.classList.add('bump')},1150)}
+ setTimeout(()=>{const b=document.querySelector(`[data-it="${MV[id]?'moves':id}"]`);if(b){const r=b.getBoundingClientRect();el.style.transform=`translate(${r.left+r.width/2-x}px,${r.top+r.height/2-y}px) scale(.55)`;el.style.opacity='0'}},380);
+ setTimeout(()=>{el.remove();updItems();const b=document.querySelector(`[data-it="${MV[id]?'moves':id}"]`);if(b)b.classList.add('bump')},1150)}
 function addGauge(n){save.gauge=(save.gauge||0)+n;
  while(save.gauge>=GMAX){save.gauge-=GMAX;const id=randItem();
   if(!FAST){const g=$('#gauge');g.classList.remove('full');void g.offsetWidth;g.classList.add('full');const r=$('.gb').getBoundingClientRect();
@@ -635,7 +640,7 @@ async function useItem(id,k){
  if(IT[id].tgt&&k==null){st.mode=st.mode===id?null:id;updItems();banner();return}
  st.busy=true;st.mode=null;banner();hint=null;idle=0;
  save.inv[id]--;persist();updItems();
- if(id==='moves'){st.moves+=5;updHud();toast('이동 횟수 +5');sfx.moves();st.busy=false;return}
+ if(MV[id]){st.moves+=MV[id];updHud();toast('이동 횟수 +'+MV[id]);sfx.moves();st.busy=false;return}
  if(id==='shuffle'){sfx.shuffle();await shuffleBoard('보석을 섞었어요');if(findRuns().length)await resolve();await endCheck();return}
  if(id==='wand'){const pool=[];for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const t=G[r][c];if(colr(t)>=0&&!t.sp&&!t.lock&&!t.item)pool.push([r,c,t])}
   sfx.wand();const n=Math.min(pool.length,st.L>60?4:3);
@@ -679,9 +684,9 @@ async function win(){
 function fail(){if(FAST){st.lost=true;return}sfx.lose();const g=goalsLeft(),left=[];
  if(st.score<st.target)left.push(`점수 ${(st.target-st.score).toLocaleString()}점 부족`);
  if(g.iceN)left.push(`얼음 ${g.iceN}칸 남음`);if(g.stN)left.push(`바위 ${g.stN}개 남음`);D.cols.forEach((o,i)=>{if(g.colL[i])left.push(`${CNAME[o.t]} ${g.colL[i]}개 남음`)});if(g.chN)left.push(`사슬 ${g.chN}개 남음`);if(g.drN)left.push(`보물 상자 ${g.drN}개 남음`);
- const mv=save.inv.moves||0;
+ const mv=mvTotal(),own=MVIDS.filter(x=>save.inv[x]>0).reverse();
  modal(`<h2>이동을 다 썼어요</h2><p>${left.join(' · ')}</p>
-  ${mv?`<button class="btn" data-act="more5">이동+5 아이템 쓰기 (${mv}개)</button>`:'<p class="tip">보물 게이지를 채우면 아이템이 생겨요. 아이템을 쓰면 훨씬 쉬워져요!</p>'}
+  ${mv?own.map((x,k)=>`<button class="btn ${k?'alt':''}" data-act="more:${x}">${IT[x].name} 쓰기 (${save.inv[x]}개)</button>`).join(''):'<p class="tip">보물 게이지를 채우면 아이템이 생겨요. 아이템을 쓰면 훨씬 쉬워져요!</p>'}
   <button class="btn ${mv?'alt':''}" data-act="retry">다시 하기</button><button class="btn alt" data-act="map">단계 지도</button>`)}
 
 /* ---------- 화면 ---------- */
@@ -706,8 +711,8 @@ function updHud(){if(!D||FAST)return;
  $('#sFill').style.width=Math.min(100,st.score/(st.target*1.8)*100)+'%';
  document.querySelectorAll('.sbar em').forEach((e,i)=>e.classList.toggle('lit',st.score>=st.target*[1,1.4,1.8][i]));
  $('#goals').innerHTML=goalHtml()}
-function updItems(){if(FAST)return;$('#items').innerHTML=ITEMS.map(i=>{const n=save.inv[i.id]||0;
- return`<button class="it${st.mode===i.id?' act':''}${n?'':' off'}" data-it="${i.id}" aria-label="${i.name} ${n}개">${svgOf(i.id)}<span>${i.name}</span><i>${n}</i></button>`}).join('')}
+function updItems(){if(FAST)return;$('#items').innerHTML=ITEMS.filter(i=>i.id!=='moves10'&&i.id!=='moves15').map(i=>{const n=i.id==='moves'?mvTotal():save.inv[i.id]||0;
+ return`<button class="it${st.mode===i.id?' act':''}${n?'':' off'}" data-it="${i.id}" aria-label="${i.name} ${n}개">${svgOf(i.id)}<span>${i.id==='moves'?'이동':i.name}</span><i>${n}</i></button>`}).join('')}
 function banner(){const b=$('#banner');b.style.pointerEvents='';$('#bnX').style.display='';if(st.mode){$('#bnTxt').textContent={hammer:'깰 보석이나 바위를 누르세요',bomb:'터뜨릴 곳을 누르세요',bolt:'번개를 내릴 보석을 누르세요',laser:'레이저를 쏠 곳을 누르세요',swap:'자리를 바꿀 두 보석을 밀어 주세요'}[st.mode];b.classList.add('on')}else b.classList.remove('on')}
 function modal(h){$('#mCard').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
@@ -1018,7 +1023,8 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.
  if(sel!=null&&sel!==k&&Math.abs((sel/C|0)-d.r)+Math.abs(sel%C-d.c)===1){const s=sel;sel=null;trySwap(s/C|0,s%C,d.r,d.c)}
  else sel=sel===k?null:k});
 cv.addEventListener('pointercancel',()=>drag=null);
-$('#items').addEventListener('click',e=>{unlock();const b=e.target.closest('[data-it]');if(!b||st.busy)return;useItem(b.dataset.it)});
+$('#items').addEventListener('click',e=>{unlock();const b=e.target.closest('[data-it]');if(!b||st.busy)return;const id=b.dataset.it;if(id==='moves'){const own=MVIDS.filter(x=>save.inv[x]>0);if(own.length>1){moveChooser('use');return}useItem(own[0]||'moves');return}useItem(id)});
+function moveChooser(pre){const own=MVIDS.filter(x=>save.inv[x]>0).reverse();modal(`<h2>이동 아이템</h2><p>몇 번 늘릴까요?</p>${own.map((x,k)=>`<button class="btn ${k?'alt':''}" data-act="${pre}:${x}">${IT[x].name} 쓰기 (${save.inv[x]}개)</button>`).join('')}<button class="btn alt" data-act="close">닫기</button>`)}
 $('#items').addEventListener('animationend',e=>e.target.classList.remove('bump'));
 $('#bnX').onclick=()=>{st.mode=null;banner();updItems()};
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;unlock();const a=b.dataset.act;
@@ -1037,7 +1043,8 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  else if(a==='menu')menu();
  else if(a==='sound'){save.sound=save.sound===false;persist();sndUi();menu()}
 
- else if(a==='more5'){save.inv.moves--;persist();st.moves+=5;closeModal();updHud();updItems();st.busy=false}});
+ else if(a&&a.startsWith('more:')){const id=a.slice(5);if(!(save.inv[id]>0))return;save.inv[id]--;persist();st.moves+=MV[id];closeModal();updHud();updItems();toast('이동 횟수 +'+MV[id]);sfx.moves();st.busy=false}
+ else if(a&&a.startsWith('use:')){closeModal();useItem(a.slice(4))}});
 function menu(){modal(`<h2>잠시 멈춤</h2><p>${st.L}단계 · ${chapName(st.L)}</p><button class="btn" data-act="resume">계속하기</button>
  <button class="btn alt" data-act="retry">처음부터 다시</button><button class="btn alt" data-act="map">단계 지도</button><button class="btn alt" data-act="help">게임 방법</button>
  <button class="btn alt" data-act="sound">효과음 ${save.sound!==false?'끄기':'켜기'}</button><button class="btn alt" data-act="home">처음 화면</button>`)}
@@ -1088,9 +1095,10 @@ ITEMS.forEach(i=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,
  [[150,40,22],[420,30,16],[640,120,20],[90,250,14]].forEach(([x,y,R])=>{lg.save();lg.shadowColor='#fff';lg.shadowBlur=12;starPath(lg,x,y,R);lg.fill();lg.restore()})}
 {const sp=$('#spk');for(let i=0;i<26;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.animationDelay=(Math.random()*3.2).toFixed(2)+'s';const z=1+Math.random()*3;e.style.width=e.style.height=z+'px';sp.appendChild(e)}}
 homeRefresh();requestAnimationFrame(frame);cloudInit();
+if(gift14)setTimeout(()=>toast('이동 아이템이 새로 생겼어요','이동+10 2개 · 이동+15 1개를 드렸어요'),gift9?2600:700);
 if(gift9)setTimeout(()=>toast('새 아이템 3종을 1개씩 드렸어요','레이저 · 바꾸기 · 요술봉'),600);
 /* 난이도 측정용 자동 플레이 (개발용) */
-window.__dbg={get st(){return st},goals:()=>goalsLeft(),sv:()=>save,win:()=>win(),G:()=>G,icon(z,mask){const c=document.createElement("canvas");c.width=c.height=z;const g=c.getContext("2d");const bg=g.createRadialGradient(z*.5,z*.3,0,z*.5,z*.5,z*.75);bg.addColorStop(0,"#7a2f94");bg.addColorStop(1,"#1d0b24");g.fillStyle=bg;g.fillRect(0,0,z,z);if(!mask){g.strokeStyle="#f0c36a";g.lineWidth=z*.04;g.strokeRect(z*.06,z*.06,z*.88,z*.88)}const k=mask?.55:.72;g.drawImage(gemSprite(0,z*k,5),z*(1-k)/2,z*(1-k)/2+z*.02);g.fillStyle="#fff";g.shadowColor="#fff";g.shadowBlur=z*.03;starPath(g,z*(mask?.7:.76),z*(mask?.3:.24),z*.07);g.fill();return c.toDataURL()},sheet(){const z=96,c=document.createElement("canvas");c.width=z*7;c.height=z*NSET;const g=c.getContext("2d");GEMSETS.forEach((P,i)=>{g.fillStyle=P.bg[0];g.fillRect(0,i*z,z*7,z);for(let t=0;t<7;t++)g.drawImage(gemSprite(t,z,i),t*z,i*z)});return c.toDataURL()},levelDef,startLevel,hasMoves,
+window.__dbg={get st(){return st},goals:()=>goalsLeft(),sv:()=>save,win:()=>win(),fail:()=>fail(),G:()=>G,icon(z,mask){const c=document.createElement("canvas");c.width=c.height=z;const g=c.getContext("2d");const bg=g.createRadialGradient(z*.5,z*.3,0,z*.5,z*.5,z*.75);bg.addColorStop(0,"#7a2f94");bg.addColorStop(1,"#1d0b24");g.fillStyle=bg;g.fillRect(0,0,z,z);if(!mask){g.strokeStyle="#f0c36a";g.lineWidth=z*.04;g.strokeRect(z*.06,z*.06,z*.88,z*.88)}const k=mask?.55:.72;g.drawImage(gemSprite(0,z*k,5),z*(1-k)/2,z*(1-k)/2+z*.02);g.fillStyle="#fff";g.shadowColor="#fff";g.shadowBlur=z*.03;starPath(g,z*(mask?.7:.76),z*(mask?.3:.24),z*.07);g.fill();return c.toDataURL()},sheet(){const z=96,c=document.createElement("canvas");c.width=z*7;c.height=z*NSET;const g=c.getContext("2d");GEMSETS.forEach((P,i)=>{g.fillStyle=P.bg[0];g.fillRect(0,i*z,z*7,z);for(let t=0;t<7;t++)g.drawImage(gemSprite(t,z,i),t*z,i*z)});return c.toDataURL()},levelDef,startLevel,hasMoves,
  async probe(L,runs=8){FAST=true;const U=[],SP=[];for(let i=0;i<runs;i++){startLevel(L);st.moves=9999;st.target=0;st.busy=false;let used=0;
    const onlyScore=!D.ice.size&&!D.stones.length&&!D.cols.length&&!D.chains.length&&!D.drop;
    while(used<300&&(onlyScore?used<15:!goalsMet())){const mv=bestMove();if(!mv){await shuffleBoard();continue}used++;await trySwap(...mv);st.busy=false}
