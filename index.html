@@ -184,7 +184,6 @@ h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(42px,12vw,6
 #bReset{background:linear-gradient(180deg,#5b3a8a,#3a2160);color:#fff3d6}
 .lnk{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;padding:10px;min-height:40px;cursor:pointer}
 .mv{display:block;text-align:center;text-decoration:none;line-height:56px}
-.recno{display:block;width:100%;font:700 40px/1.2 inherit;letter-spacing:14px;text-align:center;background:#0c0410;color:#ffe9b0;border:2px solid #f0c36a88;border-radius:14px;padding:10px 0 10px 14px;margin:8px 0}
 .mvc{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0}.mvc .btn{width:64px;font-size:26px;padding:0}.mvc b{font-size:40px;color:var(--gold);min-width:64px;text-align:center}
 .mvq{display:flex;gap:6px;margin-bottom:8px}.mvq .btn{flex:1;padding:0;min-height:44px}.mvq .btn[disabled]{opacity:.35}
 .code{width:100%;min-height:64px;font:13px/1.35 ui-monospace,monospace;word-break:break-all;background:#0c0410;color:#ffe9b0;border:1px solid #f0c36a66;border-radius:12px;padding:8px;resize:none;user-select:text;-webkit-user-select:text}
@@ -207,7 +206,6 @@ h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(42px,12vw,6
     <button class="btn" id="bPlay">시작하기</button>
     <button class="btn" id="bReset" style="display:none">처음부터 다시 하기</button>
     <div class="row2"><button class="btn alt" id="bMap">단계 지도</button><button class="btn alt" id="bHelp">게임 방법</button></div>
-    <button class="lnk" id="bMove" style="display:none">기록 번호로 이어서 하기</button>
     <div class="prog" id="hProg"></div>
     <div class="snd"><button class="sound" id="bSound"></button></div>
   </div>
@@ -1077,17 +1075,6 @@ function importCode(code){try{const m=String(code).trim().match(/JB1-([A-Za-z0-9
   (o.i||[]).forEach((v,k)=>{const id=ITEMS[k]&&ITEMS[k].id;if(id)save.inv[id]=Math.max(save.inv[id]||0,Math.min(999,v|0))});
   save.gauge=Math.max(save.gauge|0,Math.min(GMAX-1,o.g|0));persist();homeRefresh();return u}catch(e){return 0}}
 const WEB='https://yongsupkim71.github.io/jewel-box/',onWeb=/github\.io$/.test(location.hostname)||location.protocol==='file:';
-/* 17차: 앱(GitHub 주소)에서 '기록 번호' 4자리로 Claude 링크 기록 이어받기. r/번호.json 은 같은 주소에 올려 둔 기록 */
-const onApp=/github\.io$|^localhost$/.test(location.hostname)||location.protocol==='file:';
-if(onApp)$('#bMove').style.display='';
-$('#bMove').onclick=()=>{modal(`<h2>기록 번호로 이어서 하기</h2><p>받으신 기록 번호 4자리를 넣으면 바로 이어져요.</p>
- <input id="recNo" class="recno" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
- <p id="recMsg" class="small"></p><button class="btn alt" data-act="close">닫기</button>`);const t=$('#recNo');setTimeout(()=>t.focus(),50);
- t.oninput=()=>{t.value=t.value.replace(/\D/g,'').slice(0,4);if(t.value.length===4)loadRecNo(t.value)}};
-async function loadRecNo(n){const m=$('#recMsg');m.textContent='불러오는 중…';
- try{const r=await fetch(`r/${n}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;const o=await r.json();const u=importCode(o.code||'');if(!u)throw 0;
-  closeModal();sfx.item();toast(`${save.unlocked}단계까지 이어서 할 수 있어요`,'별·아이템·이동권도 모두 들어왔어요')}
- catch(e){m.textContent='번호를 찾지 못했어요. 인터넷 연결과 번호를 확인해 주세요.'}}
 /* 주소에 #jb=기록 이 붙어 오면 자동으로 합치기 (한 번 누르기 이전) */
 function hashImport(){const h=decodeURIComponent(location.hash||'');if(!/JB1-/.test(h))return;const before=save.unlocked,u=importCode(h);
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
