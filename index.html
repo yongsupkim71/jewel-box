@@ -90,6 +90,7 @@ h1{font-size:clamp(46px,13vw,66px);line-height:1.05;margin:0;color:var(--gold);t
 .gems{display:flex;justify-content:center;gap:3px;margin:6px 0}.gems img{width:30px;height:30px}
 .band b small{font-size:12px;color:#ffe39f;margin-left:6px}.band b img{width:16px;height:16px;vertical-align:-2px}
 .rules li{display:block;font-size:15px;line-height:1.4}.rules li b{display:inline-block;min-width:92px;color:var(--gold);font-weight:400;margin-right:6px}
+#game>*,#map>*{align-self:center;width:min(100%,520px)}#game>.gwrap{width:min(100% - 20px,500px)}
 .newset{color:#ffe39f;font-size:19px;margin:6px 0 0}
 .gi.pt{background:radial-gradient(circle at 40% 35%,#fff3b0,#e3a843);border-radius:50%}
 .wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;padding:4px}
@@ -399,7 +400,7 @@ function levelDef(L0){
  need=Math.max(need,extra)+Math.min(need,extra)*.25;
  if(colors===7)need*=1.15;
  const slack=1.38-.42*Math.min(1.2,h);
- d.moves=MT[L-1]||Math.max(12,Math.round(need*slack));d.target=TT[L-1]?TT[L-1]*50:d.target;
+ d.moves=MT[L-1]||Math.max(12,Math.round(need*slack));d.target=TT[L-1]?TT[L-1]*50:d.target;if(L<=5)d.target=r50(d.target*[.4,.55,.65,.75,.85][L-1]);/* 첫 단계는 쉽게 */
  return d}
 
 /* ---------- 상태 ---------- */
@@ -564,7 +565,8 @@ async function trySwap(r1,c1,r2,c2){
  }else{
   if(free){await resolve(null,[k1,k2]);await endCheck();return}
   if(!findRuns([k1,k2]).length){G[r1][c1]=A;G[r2][c2]=B;A.slide=B.slide=1;sfx.bad();await settle();st.busy=false;return}
-  st.moves--;updHud();await resolve(null,[k1,k2]);
+  st.moves--;updHud();if(st.tut){st.tut=0;$('#banner').classList.remove('on')}
+  await resolve(null,[k1,k2]);if(st.L===1&&!st.tip1&&!st.won){st.tip1=1;toast('잘했어요!','4개·5개를 맞추면 특수 보석이 생겨요')}
  }
  await endCheck()}
 
@@ -647,6 +649,8 @@ function goalHtml(){const g=goalsLeft(),a=[];
  D.cols.forEach((o,i)=>a.push(`<span class="chip ${g.colL[i]?'':'done'}"><img src="${ICON[o.t]}" alt="">${CNAME[o.t]} <b>${g.colL[i]||'완료'}</b></span>`));
  a.push(`<span class="chip ${st.score>=st.target?'done':''}"><i class="gi pt"></i>점수 <b>${st.score>=st.target?'완료':st.target.toLocaleString()}</b></span>`);
  return a.join('')}
+function tutMove(){const ms=[];for(const[r,c,r2,c2]of allSwaps()){if(r<2||r2>RW-3)continue;const A=G[r][c],B=G[r2][c2];G[r][c]=B;G[r2][c2]=A;const m=findRuns([r*C+c,r2*C+c2]).length>0;G[r][c]=A;G[r2][c2]=B;if(m)ms.push([r*C+c,r2*C+c2])}return ms.length?ms[ms.length>>1]:hasMoves()}
+function tutTip(t){const b=$('#banner');b.style.pointerEvents='none';$('#bnTxt').textContent=t;$('#bnX').style.display='none';b.classList.add('on')}
 function updHud(){if(!D||FAST)return;
  $('#hLv').textContent=st.L;$('#hMoves').textContent=st.moves;$('#mvBox').classList.toggle('low',st.moves<=3);
  $('#hScore').textContent=st.score.toLocaleString();$('#hTarget').textContent='/ '+st.target.toLocaleString();
@@ -655,7 +659,7 @@ function updHud(){if(!D||FAST)return;
  $('#goals').innerHTML=goalHtml()}
 function updItems(){if(FAST)return;$('#items').innerHTML=ITEMS.map(i=>{const n=save.inv[i.id]||0;
  return`<button class="it${st.mode===i.id?' act':''}${n?'':' off'}" data-it="${i.id}" aria-label="${i.name} ${n}개">${svgOf(i.id)}<span>${i.name}</span><i>${n}</i></button>`}).join('')}
-function banner(){const b=$('#banner');if(st.mode){$('#bnTxt').textContent={hammer:'깰 보석이나 바위를 누르세요',bomb:'터뜨릴 곳을 누르세요',bolt:'번개를 내릴 보석을 누르세요',laser:'레이저를 쏠 곳을 누르세요',swap:'자리를 바꿀 두 보석을 밀어 주세요'}[st.mode];b.classList.add('on')}else b.classList.remove('on')}
+function banner(){const b=$('#banner');b.style.pointerEvents='';$('#bnX').style.display='';if(st.mode){$('#bnTxt').textContent={hammer:'깰 보석이나 바위를 누르세요',bomb:'터뜨릴 곳을 누르세요',bolt:'번개를 내릴 보석을 누르세요',laser:'레이저를 쏠 곳을 누르세요',swap:'자리를 바꿀 두 보석을 밀어 주세요'}[st.mode];b.classList.add('on')}else b.classList.remove('on')}
 function modal(h){$('#mCard').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 let tt;function toast(m,sub){if(FAST)return;const t=$('#toast');t.innerHTML='';t.textContent=m;if(sub){const s=document.createElement('small');s.textContent=sub;t.appendChild(s)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)}
@@ -672,11 +676,12 @@ function startLevel(L){
  if(D.drop)g.push(`<li>${CHEST_SVG}보물 상자 ${D.drop}개를 맨 아래로 내리기</li>`);
  D.cols.forEach(o=>g.push(`<li><img src="${ICON[o.t]}" alt="">${CNAME[o.t]} ${o.n}개 모으기</li>`));
  const tips=['금빛 배지가 달린 <b>선물 보석</b>을 깨면 그 아이템을 바로 얻어요.','보석을 깰 때마다 아래 <b>보물 게이지</b>가 차요. 가득 차면 아이템 1개!','4개를 한 줄로 맞추면 <b>줄무늬 보석</b>, 대각선 4개면 <b>십자 보석</b>이 생겨요.','ㄱ자나 T자로 맞추면 주변을 터뜨리는 <b>폭탄 보석</b>이 생겨요. 폭탄은 어떤 바위든 한 번에 부숴요.','5개를 한 줄로 맞추면 한 색을 모두 없애는 <b>무지개 구슬</b>이 생겨요.','<b>요술봉</b>을 쓰면 줄무늬·폭탄 보석이 바로 생겨요.','<b>바꾸기</b> 아이템은 맞지 않는 보석끼리도 자리를 바꿔 줘요. 보물 상자를 내릴 때 좋아요.'];
- let tip=tips[(L-1)%tips.length];if(L<=3)tip='이제 <b>대각선</b>으로 3개를 맞춰도 깨져요! 4개·5개·가로세로 동시에 맞추면 특수 보석이 생겨요. 자세한 표는 게임 방법에 있어요.';
+ let tip=tips[(L-1)%tips.length];if(L<=3)tip='옮긴 보석으로 <b>대각선</b> 3개를 맞춰도 깨져요! 4개·5개·가로세로 동시에 맞추면 특수 보석이 생겨요. 자세한 표는 게임 방법에 있어요.';
  if(L===13)tip='<b>사슬</b>에 묶인 보석은 움직일 수 없어요. 그 보석을 넣어 맞추거나 바로 옆에서 맞추면 사슬이 풀려요.';
  else if(L===17)tip='<b>보물 상자</b> 아래 보석을 깨서 상자를 맨 아래 칸(금색 화살표)까지 내리세요.';
  else if(L===31||L===81)tip=`이제부터 <b>${L===31?'두':'세'} 번</b> 때려야 깨지는 단단한 바위가 나와요. 폭탄은 한 번에 부숴요!`;
  const n=D.colors,setNew=L%10===1;
+ if(L===1&&!save.stars[1]){st.tut=1;settle().then(()=>{st.busy=false;hint=tutMove()});tutTip('같은 보석 3개를 한 줄로! 손가락처럼 보석을 밀어 보세요');return}
  modal(`<h2>${L}단계</h2><p>${chapName(L)}${D.boss?' · 보스 단계':''}</p>${setNew?`<p class="newset">${L>1?'새 보석 등장! ':''}${GEMSETS[D.set].name}</p>`:''}<div class="gems">${ICON.slice(0,n).map(u=>`<img src="${u}" alt="">`).join('')}</div><ul class="gl">${g.join('')}</ul>
   <p>이동 <b style="color:var(--gold)">${D.moves}번</b> 안에 목표를 이루세요</p><p class="tip">${tip}</p><button class="btn" data-act="go">시작!</button>`)}
 
@@ -929,7 +934,14 @@ function draw(){if(!$('#game').classList.contains('on')||!G.length||!BG)return;
   else if(e.k==='t'){cx.globalAlpha=Math.min(1,e.life*1.6);const big=e.big,pop=big?1+Math.max(0,(e.life-.75))*2:1;cx.font=`${(big?S*1.05:S*.46)*pop}px Jua,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
    cx.lineJoin='round';cx.lineWidth=big?8:4;cx.strokeStyle='#4a1a5a';const yy=(e.y-(1-e.life)*(big?.3:.9))*S;cx.strokeText(e.txt,e.x*S,yy);
    if(big){const g2=cx.createLinearGradient(0,yy-S*.5,0,yy+S*.5);g2.addColorStop(0,'#fff6c8');g2.addColorStop(1,'#ffb43a');cx.fillStyle=g2}else cx.fillStyle='#fff';cx.fillText(e.txt,e.x*S,yy)}}
- cx.globalAlpha=1}
+ cx.globalAlpha=1;drawHand()}
+/* 힌트·튜토리얼 손가락: 첫 칸에서 둘째 칸으로 미는 동작을 반복해서 보여 줌 */
+function drawHand(){if(!hint||st.busy)return;const a=hint[0],b=hint[1],ax=(a%C+.5)*S,ay=((a/C|0)+.5)*S,bx=(b%C+.5)*S,by=((b/C|0)+.5)*S;
+ const ph=(now/1300)%1,mv=ph<.2?0:ph<.65?(ph-.2)/.45:1,e=mv<.5?2*mv*mv:1-Math.pow(-2*mv+2,2)/2,x=ax+(bx-ax)*e,y=ay+(by-ay)*e,al=ph>.85?(1-ph)/.15:1;
+ cx.save();cx.globalAlpha=al*.55;cx.strokeStyle='#fff';cx.lineWidth=S*.12;cx.lineCap='round';cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(x,y);cx.stroke();
+ cx.globalAlpha=al;cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=8;cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,S*.2*(ph<.2?1+.15*(1-ph/.2):1),0,7);cx.fill();
+ cx.shadowBlur=0;cx.strokeStyle='#f0c36a';cx.lineWidth=3;cx.stroke();cx.fillStyle='#4a2306';cx.font=`${S*.26}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+ cx.fillText(Math.abs(bx-ax)>1?(bx>ax?'→':'←'):(by>ay?'↓':'↑'),x,y+1);cx.restore()}
 function update(dt){let moving=false;
  for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const t=G[r]&&G[r][c];if(!t)continue;
   if(t.born)t.born=Math.max(0,t.born-dt*4);
@@ -941,7 +953,7 @@ function update(dt){let moving=false;
  for(const e of fx){if(e.k==='p'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=9*dt;e.rot+=dt*6;e.life-=dt*1.6}else if(e.k==='t')e.life-=dt*(e.big?.75:1.3);else if(e.k==='zap')e.life-=dt*(e.bolt?2.2:3);else if(e.k==='flash')e.life-=dt*3.5;else e.life-=dt*2.4}
  fx=fx.filter(e=>e.life>0);shake*=Math.pow(.02,dt);
  if(!moving&&waiters.length)waiters.splice(0).forEach(f=>f());
- if(!st.busy&&!st.mode&&$('#game').classList.contains('on')&&!$('#modal').classList.contains('on')){idle+=dt;if(idle>5&&!hint)hint=hasMoves()}}
+ if(!st.busy&&!st.mode&&$('#game').classList.contains('on')&&!$('#modal').classList.contains('on')){idle+=dt;if(idle>(st.tut?.4:st.L<=5?3:5)&&!hint)hint=st.tut?tutMove():hasMoves()}}
 let last=0;function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;now=ts;update(dt);draw();requestAnimationFrame(frame)}
 
 /* ---------- 입력 ---------- */
