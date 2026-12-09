@@ -206,7 +206,7 @@ h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(42px,12vw,6
     <button class="btn" id="bPlay">시작하기</button>
     <button class="btn" id="bReset" style="display:none">처음부터 다시 하기</button>
     <div class="row2"><button class="btn alt" id="bMap">단계 지도</button><button class="btn alt" id="bHelp">게임 방법</button></div>
-    <div class="row2 sm"><button class="btn alt" id="bSave">기록 저장하기</button><button class="btn alt" id="bLoad">기록 불러오기</button></div><input type="file" id="fLoad" accept=".json,application/json,text/plain" hidden>
+    <div class="row2 sm"><button class="btn alt" id="bSave">기록 저장하기</button><button class="btn alt" id="bLoad">기록 불러오기</button></div>
     <div class="prog" id="hProg"></div>
     <div class="snd"><button class="sound" id="bSound"></button></div>
   </div>
@@ -286,7 +286,7 @@ function load(){const def={v:3,unlocked:1,stars:{},best:{},inv:{hammer:2,bomb:1,
  return s}
 let save=load();
 /* 기록은 두 군데에 저장: ① 휴대폰 브라우저(빠름) ② Claude 계정 저장 공간(게임을 고쳐 다시 올려도 유지) */
-let CDB=null,CREF=null,cBusy=false,cDirty=false,cTimer=null,cDone=false;
+let CUID=null,CDB=null,CREF=null,cBusy=false,cDirty=false,cTimer=null,cDone=false;
 let early=false;
 /* 9차: 새 아이템 3종을 기존 사용자에게 1개씩 선물 (한 번만) */
 let gift9=false;if(!save.g9){save.g9=1;save.inv.laser++;save.inv.swap++;save.inv.wand++;gift9=true;early=true;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
@@ -309,7 +309,7 @@ function mergeSave(o){if(!o||typeof o!=='object')return;o=JSON.parse(JSON.string
 const within=(pr,ms)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),ms))]);
 async function cloudInit(){try{if(!window.claude||typeof claude.use!=='function')return;
   const[db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)return;
-  const id=await us.id();if(!id)return;CDB=db;const ref=db.doc('data/users/'+id+'/save');
+  const id=await us.id();if(!id)return;CDB=db;CUID=id;const ref=db.doc('data/users/'+id+'/save');
   const before=JSON.stringify([save.unlocked,save.stars]);
   try{const sn=await within(ref.get(),10000);if(sn.exists)mergeSave(sn.data())}catch(e){if(e&&e.code==='timeout')return}
   try{const g=await within(db.doc('config/grant').get(),8000);if(g.exists){const d=g.data()||{};const n=Math.min(9999,d.unlocked|0);if(n>save.unlocked&&(d.id?save.grantId!==d.id:!(save.grantUsed>=n))){save.unlocked=n;save.grantUsed=n;if(d.id)save.grantId=d.id;persist();toast(n+'단계까지 열었어요','예전 기록을 이어서 할 수 있어요')}}}catch(e){}
@@ -1044,6 +1044,7 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  if(a==='go'){closeModal();settle().then(()=>{st.busy=false})}
  else if(a==='close'||a==='resume')closeModal();
  else if(a==='jump'){const n=Math.max(1,Math.min(9999,parseInt($('#jumpN').value,10)||1));if(n>save.unlocked){save.unlocked=n;persist()}startLevel(n)}
+ else if(a==='slotload')slotApply();
  else if(a==='copy'){const t=$('#cOut');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>toast('코드를 복사했어요')).catch(()=>{if(!ok)toast('코드를 길게 눌러 복사해 주세요')});else toast(ok?'코드를 복사했어요':'코드를 길게 눌러 복사해 주세요')}
  else if(a==='import'){const u=importCode($('#cIn').value);if(u){closeModal();toast(`${save.unlocked}단계까지 이어서 할 수 있어요`,'별과 아이템도 옮겼어요');sfx.item()}else toast('코드를 다시 확인해 주세요','JB1- 로 시작하는 코드예요')}
  else if(a==='reset1'||a==='reset2'){save.epoch=Date.now();save.unlocked=1;save.stars={};save.best={};save.grantUsed=9999;
@@ -1077,19 +1078,25 @@ function importCode(code){try{const m=String(code).trim().match(/JB1-([A-Za-z0-9
   save.gauge=Math.max(save.gauge|0,Math.min(GMAX-1,o.g|0));persist();homeRefresh();return u}catch(e){return 0}}
 const WEB='https://yongsupkim71.github.io/jewel-box/',onWeb=/github\.io$/.test(location.hostname)||location.protocol==='file:';
 /* 18차: 기록 파일 저장·불러오기 (어느 기기·주소에서나 같은 방법). 불러오면 더 앞선 기록만 합쳐짐 */
-let DL=null;setTimeout(async()=>{try{if(window.claude&&typeof claude.use==='function')DL=await claude.use('downloads')}catch(e){}},0);
-function recFile(){const d=new Date(),z=n=>String(n).padStart(2,'0'),day=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
- return{name:`jewelbox-${save.unlocked}-${day}.json`,text:JSON.stringify({game:'jewelbox',saved:day,unlocked:save.unlocked,code:exportCode()})}}
-$('#bSave').onclick=async()=>{unlock();persist();const f=recFile();
- try{{const dl=DL;if(dl){try{await dl.save({filename:f.name,data:f.text});toast('기록을 저장했어요',`${save.unlocked}단계 기록 파일`)}catch(e){if(e&&e.code!=='declined')toast('저장하지 못했어요','잠시 뒤 다시 눌러 주세요')}return}}}catch(e){}
- const blob=new Blob([f.text],{type:'application/json'});
- try{const file=new File([blob],f.name,{type:'application/json'});if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'반짝 보석함 기록'});toast('기록을 저장했어요',"'파일에 저장'을 고르면 돼요");return}}catch(e){if(e&&e.name==='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('기록을 저장했어요',`${f.name}`)};
-$('#bLoad').onclick=()=>{unlock();$('#fLoad').value='';$('#fLoad').click()};
-$('#fLoad').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;let code='';
- try{const t=await f.text();try{code=JSON.parse(t).code||''}catch(_){code=t}}catch(_){}
- const b=save.unlocked,u=importCode(code);if(!u){toast('기록 파일이 아니에요','반짝 보석함에서 저장한 파일을 골라 주세요');return}
- sfx.item();toast(save.unlocked>b?`${save.unlocked}단계까지 이어서 할 수 있어요`:'기록을 합쳤어요','더 앞선 기록은 그대로 둬요')};
+/* 18.2차: 기록 저장 칸(게임 안에 보관). 저장하기 = 지금 기록을 칸에 넣기, 불러오기 = 칸의 기록으로 되돌리기 */
+const SLOTKEY='jewelBox.slot';
+function slotLocal(){try{return JSON.parse(localStorage.getItem(SLOTKEY)||'null')}catch(e){return null}}
+async function slotGet(){let a=slotLocal();if(CDB&&CUID){try{const d=await within(CDB.doc('data/users/'+CUID+'/slot').get(),6000);if(d.exists){const b=d.data();if(!a||(+b.at||0)>(+a.at||0))a=b}}catch(e){}}return a}
+const whenTxt=t=>{const d=new Date(+t||0),z=n=>String(n).padStart(2,'0');return`${d.getMonth()+1}월 ${d.getDate()}일 ${z(d.getHours())}:${z(d.getMinutes())}`};
+$('#bSave').onclick=()=>{unlock();const o={at:Date.now(),unlocked:save.unlocked,stars:save.stars,best:save.best,inv:save.inv,gauge:save.gauge|0};
+ try{localStorage.setItem(SLOTKEY,JSON.stringify(o))}catch(e){}
+ if(CDB&&CUID){try{CDB.doc('data/users/'+CUID+'/slot').set(JSON.parse(JSON.stringify(o))).catch(()=>{})}catch(e){}}
+ sfx.item();toast(`${save.unlocked}단계 기록을 저장했어요`,'별·아이템·이동권 포함')};
+let slotPending=null;
+$('#bLoad').onclick=async()=>{unlock();const o=await slotGet();if(!o||!o.unlocked){toast('저장한 기록이 없어요',"먼저 '기록 저장하기'를 눌러 주세요");return}
+ slotPending=o;const down=o.unlocked<save.unlocked;
+ modal(`<h2>기록 불러오기</h2><p>저장한 기록: <b style="color:var(--gold)">${o.unlocked|0}단계</b> <span class="small">(${whenTxt(o.at)})</span></p><p>지금 기록: ${save.unlocked}단계</p>
+  ${down?'<p class="tip">불러오면 지금보다 앞선 단계 기록은 저장한 때로 돌아가요.</p>':''}<button class="btn" data-act="slotload">불러오기</button><button class="btn alt" data-act="close">취소</button>`)};
+function slotApply(){const o=slotPending;if(!o)return;slotPending=null;
+ save.unlocked=Math.max(1,o.unlocked|0);save.stars=Object.assign({},o.stars||{});save.best=Object.assign({},o.best||{});
+ const inv={};for(const k of Object.keys(save.inv))inv[k]=Math.max(0,+((o.inv||{})[k])||0);save.inv=inv;save.gauge=Math.min(GMAX-1,Math.max(0,o.gauge|0));
+ save.epoch=Date.now();save.grantUsed=9999;persist();if(CREF){clearTimeout(cTimer);cloudPush()}
+ closeModal();homeRefresh();sfx.item();toast(`${save.unlocked}단계 기록을 불러왔어요`,'저장한 때부터 이어서 하세요')}
 /* 게임을 닫거나 다른 앱으로 갈 때 바로 저장 */
 const flushSave=()=>{if(FAST)return;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(CREF){clearTimeout(cTimer);cloudPush()}};
 addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
