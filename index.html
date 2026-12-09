@@ -180,7 +180,7 @@ h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(42px,12vw,6
 .srule{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
 .srule span{background:#00000040;border:1px solid #f0c36a44;border-radius:12px;padding:3px 9px;font-size:13px;color:var(--ink)}
 .srule span b{color:var(--gold)}.srule span.ok{border-color:var(--gold);background:#f0c36a26}
-.row2{display:flex;gap:10px;width:100%}.row2 .btn{flex:1;padding:0 10px}
+.row2{display:flex;gap:10px;width:100%}.row2.sm .btn{min-height:44px;font-size:15px}.row2 .btn{flex:1;padding:0 10px}
 #bReset{background:linear-gradient(180deg,#5b3a8a,#3a2160);color:#fff3d6}
 .lnk{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;padding:10px;min-height:40px;cursor:pointer}
 .mv{display:block;text-align:center;text-decoration:none;line-height:56px}
@@ -206,6 +206,7 @@ h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(42px,12vw,6
     <button class="btn" id="bPlay">시작하기</button>
     <button class="btn" id="bReset" style="display:none">처음부터 다시 하기</button>
     <div class="row2"><button class="btn alt" id="bMap">단계 지도</button><button class="btn alt" id="bHelp">게임 방법</button></div>
+    <div class="row2 sm"><button class="btn alt" id="bSave">기록 저장하기</button><button class="btn alt" id="bLoad">기록 불러오기</button></div><input type="file" id="fLoad" accept=".json,application/json,text/plain" hidden>
     <div class="prog" id="hProg"></div>
     <div class="snd"><button class="sound" id="bSound"></button></div>
   </div>
@@ -1075,6 +1076,23 @@ function importCode(code){try{const m=String(code).trim().match(/JB1-([A-Za-z0-9
   (o.i||[]).forEach((v,k)=>{const id=ITEMS[k]&&ITEMS[k].id;if(id)save.inv[id]=Math.max(save.inv[id]||0,Math.min(999,v|0))});
   save.gauge=Math.max(save.gauge|0,Math.min(GMAX-1,o.g|0));persist();homeRefresh();return u}catch(e){return 0}}
 const WEB='https://yongsupkim71.github.io/jewel-box/',onWeb=/github\.io$/.test(location.hostname)||location.protocol==='file:';
+/* 18차: 기록 파일 저장·불러오기 (어느 기기·주소에서나 같은 방법). 불러오면 더 앞선 기록만 합쳐짐 */
+let DL=null;setTimeout(async()=>{try{if(window.claude&&typeof claude.use==='function')DL=await claude.use('downloads')}catch(e){}},0);
+function recFile(){const d=new Date(),z=n=>String(n).padStart(2,'0'),day=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+ return{name:`jewelbox-${save.unlocked}-${day}.json`,text:JSON.stringify({game:'jewelbox',saved:day,unlocked:save.unlocked,code:exportCode()})}}
+$('#bSave').onclick=async()=>{unlock();persist();const f=recFile();
+ try{{const dl=DL;if(dl){try{await dl.save({filename:f.name,data:f.text});toast('기록을 저장했어요',`${save.unlocked}단계 기록 파일`)}catch(e){if(e&&e.code!=='declined')toast('저장하지 못했어요','잠시 뒤 다시 눌러 주세요')}return}}}catch(e){}
+ const blob=new Blob([f.text],{type:'application/json'});
+ try{const file=new File([blob],f.name,{type:'application/json'});if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'반짝 보석함 기록'});toast('기록을 저장했어요',"'파일에 저장'을 고르면 돼요");return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('기록을 저장했어요',`${f.name}`)};
+$('#bLoad').onclick=()=>{unlock();$('#fLoad').value='';$('#fLoad').click()};
+$('#fLoad').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;let code='';
+ try{const t=await f.text();try{code=JSON.parse(t).code||''}catch(_){code=t}}catch(_){}
+ const b=save.unlocked,u=importCode(code);if(!u){toast('기록 파일이 아니에요','반짝 보석함에서 저장한 파일을 골라 주세요');return}
+ sfx.item();toast(save.unlocked>b?`${save.unlocked}단계까지 이어서 할 수 있어요`:'기록을 합쳤어요','더 앞선 기록은 그대로 둬요')};
+/* 게임을 닫거나 다른 앱으로 갈 때 바로 저장 */
+const flushSave=()=>{if(FAST)return;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(CREF){clearTimeout(cTimer);cloudPush()}};
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
 /* 주소에 #jb=기록 이 붙어 오면 자동으로 합치기 (한 번 누르기 이전) */
 function hashImport(){const h=decodeURIComponent(location.hash||'');if(!/JB1-/.test(h))return;const before=save.unlocked,u=importCode(h);
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
