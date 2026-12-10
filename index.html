@@ -1154,6 +1154,8 @@ function hashImport(){const h=decodeURIComponent(location.hash||'');if(!/JB1-/.t
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
  if(u)setTimeout(()=>toast(save.unlocked>before?`${save.unlocked}단계까지 이어받았어요`:'기록이 이미 들어와 있어요'),300)}
 hashImport();
+/* 1회(2026-12-10): 바로 가기로 미리 열어 둔 단계를 실제 진행(38단계)으로 되돌림. 12월 13일까지만 */
+if(!save.cap38&&Date.now()<Date.UTC(2026,11,13)){save.cap38=1;if(save.unlocked>38){save.unlocked=38;for(const k of['stars','best'])for(const L in save[k])if(+L>38)delete save[k][L];save.epoch=Date.now()}try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 /* 1회 복구(2026-12-09): 앱 주소 기록이 Claude 링크와 달라진 것을 맞춤. 홈 화면 앱이거나 이미 플레이한 기기에서만, 12월 12일까지만 */
 (()=>{const app=/github\.io$|^localhost$/.test(location.hostname),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(!app||save.r38||Date.now()>Date.UTC(2026,11,12)||!(sa||save.unlocked>1))return;save.r38=1;const b=save.unlocked;importCode('JB1-eyJ1IjozOCwicyI6IjEzMzMxMjEzMjMzMzExMTMzMTMxMjMyMjAiLCJpIjpbNzgsODUsMTgsMzcsMjAsOCw3NSwyNzAsMCwwXSwiZyI6MTMsIm0iOjF9');
