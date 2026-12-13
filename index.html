@@ -181,6 +181,16 @@ h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(42px,12vw,6
 .srule{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
 .srule span{background:#00000040;border:1px solid #f0c36a44;border-radius:12px;padding:3px 9px;font-size:13px;color:var(--ink)}
 .srule span b{color:var(--gold)}.srule span.ok{border-color:var(--gold);background:#f0c36a26}
+.diff{display:flex;gap:6px;width:100%;margin:2px 0}.diff button{flex:1;min-height:52px;border-radius:14px;border:1px solid #f0c36a55;background:#1d0b24aa;color:var(--mute);font:inherit;font-size:15px;font-weight:700;line-height:1.15;padding:4px 2px}.diff button small{display:block;font-size:11.5px;font-weight:500;opacity:.85}.diff button.on{background:linear-gradient(#ffe39f,#e3a843);color:#4a2306;border-color:#ffe39f;box-shadow:0 3px 0 #8a5a17}
+.cele{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,#3a1250dd,#0b0310f2);opacity:0;transition:opacity .4s;pointer-events:auto}.cele.on{opacity:1}
+.cele .cbox{position:relative;text-align:center;padding:24px 22px;max-width:360px;width:88vw;animation:cpop .7s cubic-bezier(.2,1.4,.4,1)}
+.cele h2{font-family:'Noto Serif KR',serif;font-size:34px;margin:6px 0;background:linear-gradient(#fff6c8,#f0c36a 55%,#b9781c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px #000a);word-break:keep-all}
+.cele p{color:#f3dcae;margin:6px 0;word-break:keep-all}.cele .ttl{display:inline-block;margin:8px 0;padding:6px 16px;border-radius:20px;border:1px solid #f0c36a;color:#ffe39f;font-weight:800;background:#f0c36a1f}
+.cele .gift{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}.cele .gift span{background:#00000055;border:1px solid #f0c36a66;border-radius:12px;padding:4px 10px;color:#ffe9b0;font-weight:700;font-size:14px}
+.cele .btn{width:100%;margin-top:14px}.cele .crown{width:96px;height:72px;margin:0 auto;display:block}
+.cf{position:absolute;top:-20px;pointer-events:none;width:9px;height:14px;border-radius:2px;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}@keyframes cpop{from{transform:scale(.6);opacity:0}}
+.titleb{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:14px;border:1px solid #f0c36a88;color:#ffe39f;font-size:13px;font-weight:700;background:#f0c36a14}
 .row2{display:flex;gap:10px;width:100%}.row2.sm .btn{min-height:44px;font-size:15px}.row2 .btn{flex:1;padding:0 10px}
 #bReset{background:linear-gradient(180deg,#5b3a8a,#3a2160);color:#fff3d6}
 .lnk{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;padding:10px;min-height:40px;cursor:pointer}
@@ -203,9 +213,10 @@ h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(42px,12vw,6
   <div class="homeIn">
     <canvas id="logo" width="720" height="360"></canvas>
     <div class="brand"><span class="en">JEWEL BOX</span><h1>반짝 보석함</h1></div>
-    <p class="sub">빛나는 보석을 맞추고, 끝없는 보석함을 열어 보세요</p>
+    <p class="titleb" id="hTitle" style="display:none"></p><p class="sub">빛나는 보석을 맞추고, 끝없는 보석함을 열어 보세요</p>
     <button class="btn" id="bPlay">시작하기</button>
     <button class="btn" id="bReset" style="display:none">처음부터 다시 하기</button>
+    <div class="diff" id="diffSel" role="radiogroup" aria-label="난이도"></div>
     <div class="row2"><button class="btn alt" id="bMap">단계 지도</button><button class="btn alt" id="bHelp">게임 방법</button></div>
     <button class="lnk" id="bLogin" style="display:none"></button>
     <div class="prog" id="hProg"></div>
@@ -305,6 +316,7 @@ function mergeSave(o){if(!o||typeof o!=='object')return;o=JSON.parse(JSON.string
  if(oe>se){save.epoch=oe;save.unlocked=1;save.stars={};save.best={}}
  save.unlocked=Math.max(save.unlocked,Math.min(9999,o.unlocked|0||1));
  for(const k of['stars','best'])for(const L in(o[k]||{}))save[k][L]=Math.max(save[k][L]||0,+o[k][L]||0);
+ if(o.ms&&typeof o.ms==='object'){save.ms=save.ms||{};for(const L in o.ms)save.ms[L]=1;const top=[200,150,100,50].find(L=>save.ms[L]);if(top){save.title=MILE[top].t;if(top===200)save.crown=1}}
  if((+o.t||0)>(save.t||0)){if(o.inv&&typeof o.inv==='object')for(const id of Object.keys(save.inv)){const rv=Math.max(0,+o.inv[id]||0);save.inv[id]=early?Math.max(rv,save.inv[id]):rv}
   save.gauge=Math.min(GMAX-1,Math.max(0,+o.gauge||0));if(typeof o.sound==='boolean')save.sound=o.sound;save.t=+o.t}}
 const within=(pr,ms)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),ms))]);
@@ -418,6 +430,8 @@ const MT=[13,10,10,11,10,13,14,10,11,21,10,13,10,15,10,12,11,17,15,24,14,10,10,1
 const TT=[285,70,99,63,82,80,221,67,82,148,38,78,43,144,38,38,40,81,58,82,92,33,41,51,160,71,40,46,35,109,114,49,57,68,44,67,92,112,93,81,75,123,54,45,32,50,42,64,39,95,71,95,35,183,44,89,36,48,71,87,35,59,74,110,80,40,73,87,83,100,160,57,61,183,23,158,50,102,155,74,95,112,97,100,54,139,94,59,167,93,90,76,42,51,68,115,36,60,134,124,58,82,95,104,94,128,116,81,127,121,101,181,128,188,83,114,68,130,119,117,41,129,122,78,91,123,63,104,189,98,108,197,158,64,180,59,119,67,83,100,159,158,164,117,97,72,65,159,134,133,116,102,144,81,103,105,78,119,150,86,172,107,120,109,78,123,75,63,101,123,121,110,169,122,191,97,100,137,80,128,121,45,103,61,216,128,65,112,170,106,143,163,81,111,109,123,96,84,70,110];
 /* 20차 새 방식 단계의 이동 수 (자동 플레이로 측정: 중간값×1.45, 소개 단계 +3) */
 const NV={41:20,46:16,48:16,51:15,53:17,55:13,56:10,58:20,59:22,60:30,62:10,66:19,68:23,72:17,73:20,75:16,77:35,78:29,80:22,83:13,88:17,90:26,92:23,95:42,96:17,98:20,100:26,101:22,105:29,107:39,116:13,117:22,121:19,123:30,124:29,125:28,130:39,131:17,134:25,137:28,140:23,145:19,152:14,154:28,163:26,170:30,172:26,176:36,179:44,182:19,184:29,185:23,187:14,190:35,193:28,194:17,196:36,200:32};
+/* 21차: 난이도 — 중급(지금 그대로) 기준으로 이동 횟수 ±30% 안팎 */
+const DIFF={easy:{name:'진주',lv:'초급',mul:1.3,d:'이동 30%↑'},normal:{name:'사파이어',lv:'중급',mul:1,d:'기본'},hard:{name:'다이아몬드',lv:'고급',mul:.77,d:'이동↓ 보상+1'}};
 const setOf=L=>((L-1)/5|0)%12;/* 20차: 5단계마다 새 보석, 12가지 */
 function stoneMax(L){return L<=30?1:L<=80?2:3}
 function levelDef(L0){
@@ -467,7 +481,7 @@ function levelDef(L0){
  need=Math.max(need,extra)+Math.min(need,extra)*.25;
  if(colors===7)need*=1.15;
  const slack=1.38-.42*Math.min(1.2,h);
- d.moves=MT[L-1]||Math.max(12,Math.round(need*slack));if((novel||dbl)&&NV[L])d.moves=NV[L];d.target=TT[L-1]?TT[L-1]*50:d.target;if(L<=5)d.target=r50(d.target*[.4,.55,.65,.75,.85][L-1]);/* 첫 단계는 쉽게 */
+ d.moves=MT[L-1]||Math.max(12,Math.round(need*slack));if((novel||dbl)&&NV[L])d.moves=NV[L];d.base=d.moves;d.moves=Math.max(6,Math.round(d.moves*(DIFF[save.diff]||DIFF.normal).mul));d.target=TT[L-1]?TT[L-1]*50:d.target;if(L<=5)d.target=r50(d.target*[.4,.55,.65,.75,.85][L-1]);/* 첫 단계는 쉽게 */
  return d}
 
 /* ---------- 상태 ---------- */
@@ -699,16 +713,31 @@ async function win(){
  await sleep(900);
  const left=st.moves;
  while(st.moves>0){st.moves--;st.score+=120;updHud();sfx.tick();const r=rnd(RW),c=rnd(C);if(ok(r,c))burst(r,c,'#ffe39f',6);await sleep(70)}
- const L=st.L,stars=st.score>=r50(st.target*1.8)?3:st.score>=r50(st.target*1.4)?2:1;
+ const L=st.L,stars=st.score>=r50(st.target*1.8)?3:st.score>=r50(st.target*1.4)?2:1,first=save.unlocked<=L;
  save.stars[L]=Math.max(save.stars[L]||0,stars);save.best[L]=Math.max(save.best[L]||0,st.score);save.unlocked=Math.max(save.unlocked,L+1);
- const rw=[];for(let i=0;i<stars;i++)rw.push(randItem());if(D.boss)rw.push(randItem(),randItem());
+ const rw=[];for(let i=0;i<stars;i++)rw.push(randItem());if(D.boss)rw.push(randItem(),randItem());if(save.diff==='hard')rw.push(randItem());
  rw.forEach(id=>save.inv[id]=(save.inv[id]||0)+1);const mt=mvReward(stars,left,D.moves);save.inv.moves=(save.inv.moves||0)+mt;persist();updItems();
  const sv='<b>★</b>'.repeat(stars)+'<s>★</s>'.repeat(3-stars);
  modal(`<h2>${L}단계 성공!</h2><div class="stars">${sv}</div>
   <p>점수 <b style="color:var(--gold)">${st.score.toLocaleString()}</b>점</p>${starRule(st.target,st.score)}
   <p>별 ${stars}개 보상 · 아이템 ${stars}개${D.boss?' + 보스 보물 상자 2개':''}</p><div class="rw">${rw.map(id=>`<span>${svgOf(id)}${IT[id].name}</span>`).join('')}<span>${svgOf('moves')}이동권 ${mt}장</span></div><p class="small">이동권: 별1 2장 · 별2 3장 · 별3 5장 · 별3에 이동 30% 이상 남기면 7장</p>
   <button class="btn" data-act="next">다음 단계</button><button class="btn alt" data-act="retry">다시 하기</button><button class="btn alt" data-act="map">단계 지도</button>`);
- for(let i=0;i<stars;i++)setTimeout(()=>sfx.star(i),420+i*350)}
+ for(let i=0;i<stars;i++)setTimeout(()=>sfx.star(i),420+i*350);
+ if(first&&L%10===0&&!(save.ms||{})[L])setTimeout(()=>celebrate(L),stars*350+700)}
+/* 21차: 10단계마다 축하. 50·100·150은 크게, 200은 완주 대축하. 처음 깼을 때 한 번만 */
+const MILE={50:{t:'보석 수집가',mv:15,it:3},100:{t:'보석 명인',mv:25,it:4},150:{t:'보석 대가',mv:35,it:5},200:{t:'보석함의 전설',mv:100,it:0}};
+const CROWN_SVG='<svg class="crown" viewBox="0 0 96 72"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#f0c36a"/><stop offset="1" stop-color="#a8661a"/></linearGradient></defs><path d="M8 60 4 18l22 18L48 6l22 30 22-18-4 42z" fill="url(#cg)" stroke="#5a3407" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="58" width="80" height="10" rx="3" fill="url(#cg)" stroke="#5a3407" stroke-width="2.5"/><circle cx="48" cy="40" r="7" fill="#e8234e" stroke="#5a1020" stroke-width="2"/><circle cx="26" cy="46" r="5" fill="#3fd2f5" stroke="#0e4a5a" stroke-width="2"/><circle cx="70" cy="46" r="5" fill="#2fe08a" stroke="#0e5a30" stroke-width="2"/><circle cx="4" cy="18" r="4" fill="#fff6c8"/><circle cx="48" cy="6" r="4.5" fill="#fff6c8"/><circle cx="92" cy="18" r="4" fill="#fff6c8"/></svg>';
+function confetti(el,n,dur){const cols=['#ffe39f','#ff6fc0','#3fd2f5','#a5e02a','#ff8a2a','#b05cff','#ffffff'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];d.style.animationDuration=(dur*(.6+Math.random()*.8))+'s';d.style.animationDelay=(Math.random()*dur*.6)+'s';el.appendChild(d)}}
+function celebrate(L){if(FAST)return;save.ms=save.ms||{};save.ms[L]=1;const m=MILE[L],tier=L===200?3:m?2:1,el=document.createElement('div');el.className='cele';
+ let gift=[];
+ if(L===200){for(const it of ITEMS)if(!it.old&&it.id!=='moves')save.inv[it.id]=(save.inv[it.id]||0)+5;save.inv.moves=(save.inv.moves||0)+m.mv;save.title=m.t;save.crown=1;gift=['모든 아이템 +5개','이동권 +100장','황금 왕관']}
+ else if(m){for(let i=0;i<m.it;i++){const id=randItem();save.inv[id]=(save.inv[id]||0)+1;gift.push(IT[id].name)}save.inv.moves=(save.inv.moves||0)+m.mv;gift.push(`이동권 +${m.mv}장`);save.title=m.t}
+ persist();updItems();
+ const msg=L===200?['보석함을 모두 열었어요!','200단계 완주를 진심으로 축하해요. 201단계부터는 더 깊은 보석함이 계속 이어져요.']:m?[`${L}단계 달성!`,`대단해요! 이제부터 '${m.t}'라고 불러 드릴게요.`]:[`${L}단계 돌파!`,['보석함 한 칸을 가득 채웠어요.','차곡차곡 빛나는 보석이 쌓이고 있어요.','멋진 걸음이에요. 다음 보석함도 기대돼요.'][(L/10|0)%3]];
+ el.innerHTML=`<div class="cbox">${tier===3?CROWN_SVG:''}<h2>${msg[0]}</h2><p>${msg[1]}</p>${m?`<div class="ttl">${tier===3?'♛ ':''}칭호 · ${m.t}</div><div class="gift">${gift.map(g=>`<span>${g}</span>`).join('')}</div>`:''}${tier>1?'<button class="btn">고마워요!</button>':''}</div>`;
+ document.body.appendChild(el);confetti(el,tier===3?160:tier===2?90:36,tier===3?5:tier===2?3.6:2.6);requestAnimationFrame(()=>el.classList.add('on'));
+ if(tier===1){sfx.star(2);setTimeout(()=>sfx.star(1),180)}else{sfx.fanfare();if(tier===3){setTimeout(()=>sfx.fanfare(),1300);setTimeout(()=>confetti(el,120,4),1600)}}
+ const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),450)};el.onclick=close;if(tier===1)setTimeout(close,2600)}
 function timeUp(){if(FAST){st.lost=true;return}sfx.lose();modal(`<h2>시계가 멈췄어요</h2><p>시계 보석의 숫자가 0이 되기 전에 깨야 해요.</p><button class="btn" data-act="retry">다시 하기</button><button class="btn alt" data-act="map">단계 지도</button>`)}
 function fail(){if(FAST){st.lost=true;return}sfx.lose();const g=goalsLeft(),left=[];
  if(st.score<st.target)left.push(`점수 ${(st.target-st.score).toLocaleString()}점 부족`);
@@ -777,7 +806,7 @@ function startLevel(L){
  const n=D.colors,setNew=(L-1)%5===0;
  if(L===1&&!save.stars[1]){st.tut=1;settle().then(()=>{st.busy=false;hint=tutMove()});tutTip('같은 보석 3개를 한 줄로! 손가락처럼 보석을 밀어 보세요');return}
  modal(`<h2>${L}단계</h2><p>${chapName(L)}${D.boss?' · 보스 단계':''}</p>${setNew?`<p class="newset">${L>1?'새 보석 등장! ':''}${GEMSETS[D.set].name}</p>`:''}<div class="gems">${ICON.slice(0,n).map(u=>`<img src="${u}" alt="">`).join('')}</div><ul class="gl">${g.join('')}</ul>
-  <p>이동 <b style="color:var(--gold)">${D.moves}번</b> 안에 목표를 이루세요</p><p class="small">별 기준 (남은 이동은 1번에 120점으로 바뀌어요)</p>${starRule(D.target)}<p class="tip">${tip}</p><button class="btn" data-act="go">시작!</button>`)}
+  <p>이동 <b style="color:var(--gold)">${D.moves}번</b> 안에 목표를 이루세요 <span class="small">(${DIFF[save.diff||'normal'].lv} · ${DIFF[save.diff||'normal'].name})</span></p><p class="small">별 기준 (남은 이동은 1번에 120점으로 바뀌어요)</p>${starRule(D.target)}<p class="tip">${tip}</p><button class="btn" data-act="go">시작!</button>`)}
 
 function buildMap(){const maxL=Math.max(200,Math.ceil((save.unlocked+12)/10)*10),gap=92,cg=140,H=maxL*gap+(maxL/10)*cg+260;
  const pos=L=>[50+Math.sin(L*.85)*30,H-120-(L-1)*gap-((L-1)/10|0)*cg];
@@ -791,7 +820,8 @@ function buildMap(){const maxL=Math.max(200,Math.ceil((save.unlocked+12)/10)*10)
  $('#path').innerHTML=bands+`<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${pts.join(' ')}" fill="none" stroke="#00000055" stroke-width="22" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts.join(' ')}" fill="none" stroke="#f0c36a88" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`+nodes;
  
  requestAnimationFrame(()=>{const c=$('.node.cur');if(c)c.scrollIntoView({block:'center'})})}
-function homeRefresh(){const u=save.unlocked;$('#bReset').style.display=u>1?'':'none';$('#bPlay').textContent=u>1?`게임 이어서 하기 · ${u}단계`:'시작하기';
+function diffUi(){const el=$('#diffSel');if(!el)return;const cur=save.diff||'normal';el.innerHTML=Object.entries(DIFF).map(([k,v])=>`<button data-diff="${k}" role="radio" aria-checked="${k===cur}" class="${k===cur?'on':''}">${v.name}<small>${v.lv} · ${v.d}</small></button>`).join('')}
+function homeRefresh(){diffUi();{const t=$('#hTitle');const n=save.title||'';t.style.display=n?'':'none';t.textContent=n?(save.crown?'♛ ':'')+n:''}const u=save.unlocked;$('#bReset').style.display=u>1?'':'none';$('#bPlay').textContent=u>1?`게임 이어서 하기 · ${u}단계`:'시작하기';
  const tot=Object.values(save.stars).reduce((a,b)=>a+b,0);$('#hProg').textContent=u>1?`지금까지 별 ${tot}개를 모았어요`:'';
  sndUi()}
 const RULES=`<ul class="gl rules"><li><b>3개</b>가로·세로 한 줄이면 깨져요. 옮긴 보석으로 <b>대각선</b> 3개를 만들어도 깨져요</li><li><b>4개 한 줄</b>줄무늬 보석: 한 줄 전체를 없애요</li><li><b>대각선 4개</b>십자 보석: 가로줄과 세로줄을 함께 없애요</li><li><b>가로세로 동시</b>(ㄱ·T·+자) 폭탄 보석: 둘레 3×3, 어떤 바위든 부숴요</li><li><b>5개 한 줄</b>무지개 구슬: 바꾼 보석과 같은 색을 모두 없애요</li><li><b>큰 연쇄</b>한 번에 연쇄 5번 이상이나 보석 26개 이상이면 보너스 아이템!</li></ul>`;
@@ -1146,6 +1176,7 @@ $('#bLogin').onclick=async()=>{if(!FB)return;unlock();const{A,auth}=FB;
   if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await A.signInWithRedirect(auth,pv);return}catch(_){}}
   toast('로그인하지 못했어요','잠시 뒤 다시 눌러 주세요')}};
 fbInit();
+$('#diffSel').onclick=e=>{const b=e.target.closest('[data-diff]');if(!b)return;unlock();save.diff=b.dataset.diff;persist();diffUi();const v=DIFF[save.diff];sfx.tick();toast(`난이도: ${v.lv} · ${v.name}`,{easy:'이동 횟수가 30% 늘어나요',normal:'지금까지와 같은 난이도예요',hard:'이동 23% 적게 · 판마다 아이템 +1'}[save.diff])};
 /* 게임을 닫거나 다른 앱으로 갈 때 바로 저장 */
 const flushSave=()=>{if(FAST)return;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(CREF){clearTimeout(cTimer);cloudPush()}};
 addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
