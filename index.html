@@ -271,9 +271,11 @@ const ITEMS=[
  {id:'bomb',name:'폭탄',d:'누른 곳 둘레 3×3칸을 터뜨려요. 어떤 바위든 한 번에 부서져요',tgt:1,w:2,svg:'<circle cx="11" cy="14" r="7.5" fill="#2b2233" stroke="#f0c36a" stroke-width="1.4"/><path d="M15.5 8.5l3-3" stroke="#f0c36a" stroke-width="2.2"/><circle cx="19.5" cy="4.5" r="2.6" fill="#ff7a2f"/><circle cx="8.3" cy="11.3" r="2" fill="#fff9"/>'},
  {id:'laser',name:'레이저',d:'누른 곳의 가로줄과 세로줄을 한 번에 없애요',tgt:1,w:2,svg:'<path d="M12 1.5v21M1.5 12h21" stroke="#ff4fd0" stroke-width="4" stroke-linecap="round"/><path d="M12 1.5v21M1.5 12h21" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="#fff" stroke="#ff4fd0" stroke-width="1.6"/>'},
  {id:'bolt',name:'번개',d:'누른 보석과 같은 색 보석에 모두 번개를 내려 깨요',tgt:1,w:1,svg:'<path d="M14 1.5L4 13.5h6.2L8.3 22.5 20 9.3h-6.4z" fill="#ffe14d" stroke="#7a4a10" stroke-width="1.3" stroke-linejoin="round"/><path d="M13 4.5l-5.5 7h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>'},
- {id:'swap',name:'바꾸기',d:'이동 횟수 없이 아무 두 보석이나 자리를 바꿔요 (안 맞아도 돼요)',tgt:1,w:2,svg:'<path d="M5 8.5h12.5l-3.2-3.2M19 15.5H6.5l3.2 3.2" fill="none" stroke="#7af0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="15.5" r="3" fill="#ff7aa8" stroke="#5a2a06" stroke-width=".8"/><circle cx="19.5" cy="8.5" r="3" fill="#ffe14d" stroke="#5a2a06" stroke-width=".8"/>'},
+ {id:'swap',name:'바꾸기',d:'이동 횟수 없이 아무 두 보석이나 자리를 바꿔요 (안 맞아도 돼요)',old:1,tgt:1,w:0,svg:'<path d="M5 8.5h12.5l-3.2-3.2M19 15.5H6.5l3.2 3.2" fill="none" stroke="#7af0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="15.5" r="3" fill="#ff7aa8" stroke="#5a2a06" stroke-width=".8"/><circle cx="19.5" cy="8.5" r="3" fill="#ffe14d" stroke="#5a2a06" stroke-width=".8"/>'},
  {id:'wand',name:'요술봉',d:'판 위 보석 3개를 줄무늬·폭탄 보석으로 바꿔 줘요',tgt:0,w:1,svg:'<path d="M3.5 20.5L14 10" stroke="#5a2a06" stroke-width="3.4" stroke-linecap="round"/><path d="M3.5 20.5L14 10" stroke="#f3eefa" stroke-width="1.7" stroke-linecap="round"/><path d="M17 1.8l1.3 3.2 3.4.3-2.6 2.2.8 3.3-2.9-1.8-2.9 1.8.8-3.3-2.6-2.2 3.4-.3z" fill="#ffe14d" stroke="#7a4a10" stroke-width=".9" stroke-linejoin="round"/><circle cx="8" cy="5" r="1.2" fill="#7af0ff"/><circle cx="21" cy="15" r="1.1" fill="#ff7aa8"/>'},
- {id:'shuffle',name:'섞기',d:'보석판을 새로 섞어요',tgt:0,w:3,svg:'<g fill="none" stroke="#ffe39f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></g>'},
+ {id:'shuffle',name:'섞기',d:'보석판을 새로 섞어요',old:1,tgt:0,w:0,svg:'<g fill="none" stroke="#ffe39f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></g>'},
+ {id:'meteor',name:'유성우',d:'하늘에서 유성 5개가 떨어져 특수 보석으로 바뀌고 한꺼번에 터져요',tgt:0,w:3,svg:'<path d="M2 3l9 7M6 1.5l7 6.5M1.5 8l8.5 5" stroke="#ffb45a" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><circle cx="15.5" cy="15.5" r="6.2" fill="#ff6a2b" stroke="#5a2a06" stroke-width="1.2"/><circle cx="15.5" cy="15.5" r="3.6" fill="#ffd25a"/><circle cx="14.2" cy="14" r="1.3" fill="#fff"/>'},
+ {id:'tsunami',name:'해일',d:'큰 파도가 판을 쓸고 지나가요. 얼음·바위·이끼·사슬·진열장을 모두 씻어내고 맨 아래 두 줄 보석도 깨요',tgt:0,w:2,svg:'<path d="M1.5 17c2.5 0 3-2 5.5-2s3 2 5.5 2 3-2 5.5-2 3 2 4.5 2v5h-21z" fill="#2f8fe0" stroke="#0b3a66" stroke-width="1"/><path d="M2 14.5C3 7.5 9 3 15 4.5c-3.5 1-5 3.5-3.6 6 1.2 2 4 1.6 5 .2-.6 3.2-4 5-7.5 4.4C6.5 14.6 4.6 13.5 2 14.5z" fill="#5cc8ff" stroke="#0b3a66" stroke-width="1"/><path d="M8.5 8.5c1.5-2 3.6-3 6-3.4" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>'},
  {id:'moves',name:'이동권',d:'1장에 이동 1번. 단계를 깨면 성과에 따라 2·3·5·7장을 받아요. 쓸 때 몇 장 쓸지 골라요',tgt:0,w:0,svg:'<path d="M2.5 6.5h19v3.2a2.3 2.3 0 0 0 0 4.6v3.2h-19v-3.2a2.3 2.3 0 0 0 0-4.6z" fill="#f0c36a" stroke="#5a2a06" stroke-width="1.2"/><path d="M15.5 6.8v10.4" stroke="#5a2a06" stroke-width="1" stroke-dasharray="1.6 1.4"/><path d="M6 12h6M9.6 9.2L12.4 12l-2.8 2.8" fill="none" stroke="#4a2306" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'},
  {id:'moves10',name:'이동+10',d:'',old:1,tgt:0,w:0,svg:'<circle cx="12" cy="12" r="10.5" fill="#ffb347" stroke="#5a2a06" stroke-width="1.2"/><text x="12" y="16.2" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10.5" fill="#3a1a04">+10</text>'},
  {id:'moves15',name:'이동+15',d:'',old:1,tgt:0,w:0,svg:'<circle cx="12" cy="12" r="10.5" fill="#ff7a59" stroke="#5a2a06" stroke-width="1.2"/><text x="12" y="16.2" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10.5" fill="#3a1a04">+15</text>'}
@@ -290,14 +292,14 @@ const rnd=n=>Math.random()*n|0;
 function readKey(k){try{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?o:null}catch(e){return null}}
 /* 16차: 이동 아이템을 '이동권'(1장=이동 1번)으로 통합. 옛 +5/+10/+15는 값만큼 이동권으로 바꿈 */
 function mvConv(o){if(!o||o.mv2||!o.inv)return;const v=o.inv;v.moves=(+v.moves||0)*5+(+v.moves10||0)*10+(+v.moves15||0)*15;v.moves10=0;v.moves15=0;o.mv2=1}
-function load(){const def={v:3,unlocked:1,stars:{},best:{},inv:{hammer:2,bomb:1,bolt:1,shuffle:1,moves:1,laser:1,swap:1,wand:1},gauge:0,sound:true};
+function load(){const def={v:3,unlocked:1,stars:{},best:{},inv:{hammer:2,bomb:1,bolt:1,shuffle:0,moves:1,laser:1,swap:0,wand:1,meteor:1,tsunami:1},gauge:0,sound:true};
  let s=readKey(KEY),fresh=false;
  if(!s){for(const k of LEGACY){const o=readKey(k);if(!o)continue;
    if(!s)s=o;else{s.unlocked=Math.max(s.unlocked||1,o.unlocked||1);s.stars=s.stars||{};for(const L in(o.stars||{}))s.stars[L]=Math.max(s.stars[L]||0,o.stars[L])}}
   fresh=!s}
  s=Object.assign({},def,s||{});if(fresh)s.g9=1;
  s.stars=s.stars||{};s.best=s.best||{};s.inv=Object.assign({hammer:0,bomb:0,bolt:0,shuffle:0,moves:0,laser:0,swap:0,wand:0,moves10:0,moves15:0},fresh?def.inv:{},s.inv||{});
- if(s.inv.rainbow){s.inv.bolt+=s.inv.rainbow}delete s.inv.rainbow;mvConv(s);
+ if(s.inv.rainbow){s.inv.bolt+=s.inv.rainbow}delete s.inv.rainbow;mvConv(s);itemConv(s);
  s.unlocked=Math.max(1,s.unlocked|0);s.gauge=Math.min(GMAX-1,Math.max(0,s.gauge|0));s.v=3;
  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
  return s}
@@ -306,8 +308,10 @@ let save=load();
 let CUID=null,CDB=null,CREF=null,cBusy=false,cDirty=false,cTimer=null,cDone=false;
 let early=false;
 /* 9차: 새 아이템 3종을 기존 사용자에게 1개씩 선물 (한 번만) */
-let gift9=false;if(!save.g9){save.g9=1;save.inv.laser++;save.inv.swap++;save.inv.wand++;gift9=true;early=true;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+let gift9=false;if(!save.g9){save.g9=1;save.inv.laser++;save.inv.meteor=(save.inv.meteor||0)+1;save.inv.wand++;gift9=true;early=true;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 /* 14차: 큰 이동 아이템 선물 (한 번만) */
+/* 23차: 유성우·해일 안내 (기존 사용자 한 번) */
+let gift23=false;if(!save.n23){save.n23=1;gift23=save.unlocked>1;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 let gift14=false;if(!save.g14){save.g14=1;save.inv.moves=(save.inv.moves||0)+35;gift14=save.unlocked>1;early=true;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 const mvTotal=()=>save.inv.moves||0;
 function mvReward(stars,left,max){return stars>=3&&left>=Math.ceil(max*.3)?7:[0,2,3,5][stars]}
@@ -316,7 +320,9 @@ function persist(){if(FAST)return;if(cDone)save.t=Date.now();else early=true;try
 async function cloudPush(){if(!CREF)return;if(cBusy){cDirty=true;return}cBusy=true;
  try{await CREF.set(JSON.parse(JSON.stringify(save)))}catch(e){if(e&&e.code==='unavailable'){setTimeout(cloudPush,3000)}}
  cBusy=false;if(cDirty){cDirty=false;cloudPush()}}
-function mergeSave(o){if(!o||typeof o!=='object')return;o=JSON.parse(JSON.stringify(o));mvConv(o);
+/* 23차: 바꾸기→유성우, 섞기→해일로 같은 개수만큼 한 번만 옮김 */
+function itemConv(x){if(!x||!x.inv)return;if(!x.g23){x.inv.meteor=(+x.inv.meteor||0)+(+x.inv.swap||0);x.inv.tsunami=(+x.inv.tsunami||0)+(+x.inv.shuffle||0);x.g23=1}x.inv.swap=0;x.inv.shuffle=0}
+function mergeSave(o){if(!o||typeof o!=='object')return;o=JSON.parse(JSON.stringify(o));mvConv(o);itemConv(o);
  const oe=+o.epoch||0,se=save.epoch||0;if(oe<se)return;/* 새로 시작하기 전의 옛 기록은 무시 */
  if(oe>se){save.epoch=oe;save.unlocked=1;save.stars={};save.best={}}
  save.unlocked=Math.max(save.unlocked,Math.min(9999,o.unlocked|0||1));
@@ -399,6 +405,12 @@ const sfx={
   os('sine',t,.18,400,1600,.08,.01,.1);os('sawtooth',t+.16,.45,2600,500,.11,.005,.35);os('square',t+.16,.4,1300,900,.05,.005,.3);
   nz(NB,t+.16,.45,'bandpass',7000,2000,.3,.005,4,.35);os('sine',t+.2,.6,110,60,.4,.005,.2,1)},
  swapIt(){if(!sndOn())return;const t=AC.currentTime;nz(NB,t,.32,'bandpass',500,3800,.28,.08,2,.2);tone(700,.1,'triangle',.06,.12,1100);tone(1100,.1,'triangle',.06,.2,700)},
+ meteor(){if(!sndOn())return;const t=AC.currentTime;/* 휘익 떨어지는 소리 → 쾅 */
+  for(let i=0;i<5;i++){const T=t+i*.13;os('sine',T,.32,2600-i*120,380,.05,.01,.3);nz(NB,T,.3,'bandpass',3500,700,.12,.03,2,.3)}
+  explode(t+.75,.8)},
+ wave(){if(!sndOn())return;const t=AC.currentTime;/* 밀려오는 파도 → 철썩 → 쓸려 나가는 소리 */
+  nz(BN,t,1.1,'lowpass',180,1400,.55,.5,.8,.4);nz(NB,t+.35,.9,'bandpass',900,2600,.35,.25,1,.4);nz(NB,t+.9,.5,'highpass',3000,0,.4,.005,.8,.5);nz(BN,t+.9,1.4,'lowpass',1200,150,.45,.02,.8,.5);
+  for(let i=0;i<8;i++)nz(NB,t+1+Math.random()*.8,.05,'bandpass',2500+Math.random()*3000,0,.08,.002,3,.3)},
  wand(){[1319,1568,1976,2349,2637,3136,3520].forEach((f,i)=>{tone(f,.22,'sine',.05,i*.05);tone(f*2,.12,'triangle',.02,i*.05+.02)});noise(.9,.07,'highpass',8000,0,.1);tone(2093,.9,'sine',.04,.4);tone(2637,.9,'sine',.03,.45)},
  chain(){if(!sndOn())return;const t=AC.currentTime;os('triangle',t,.14,2300,2200,.12,.001,.3);os('sine',t,.35,3400,3350,.07,.001,.35);nz(NB,t,.05,'highpass',5000,0,.25,.001,1,.2);os('triangle',t+.07,.1,1700,1650,.08,.001,.3)},
  drop(){[1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,.2,'square',.035,i*.06));tone(3136,.6,'sine',.04,.32);noise(.4,.05,'highpass',7000,0,.3)},
@@ -705,6 +717,23 @@ async function useItem(id,k,n){
  save.inv[id]--;persist();updItems();
  if(id==='moves'){n=Math.max(1,Math.min(n||1,save.inv.moves+1));save.inv.moves-=n-1;persist();updItems();st.moves+=n;st.lastMv=st.moves;updHud();toast('이동 '+n+'번 늘었어요');sfx.moves();st.busy=false;return}
  if(id==='shuffle'){sfx.shuffle();await shuffleBoard('보석을 섞었어요');if(findRuns().length)await resolve();await endCheck();return}
+ if(id==='meteor'){const pool=[];for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const t=G[r][c];if(colr(t)>=0&&!t.sp)pool.push(r*C+c)}
+  const set=new Set();sfx.meteor();const n=Math.min(5,pool.length);
+  for(let i=0;i<n;i++){const k=pool.splice(rnd(pool.length),1)[0],r=k/C|0,c=k%C,t=G[r][c];
+   if(!FAST){fx.push({k:'meteor',x:c+.5,y:r+.5,life:1});await sleep(130)}
+   t.sp=['h','v','b','x','b'][rnd(5)];t.born=1;set.add(k);if(!FAST){burst(r,c,'#ffb45a',12,1.6);fx.push({k:'ring',x:c+.5,y:r+.5,R:1.3,life:1,col:'#ff8a3a'});shake=Math.max(shake,6)}}
+  if(!FAST){toast('유성우!','떨어진 유성이 특수 보석이 되어 한꺼번에 터져요');await sleep(380);fx.push({k:'flash',life:1,col:'#ffd2a0'});shake=14;buzz(60)}
+  await resolve(set);await endCheck();return}
+ if(id==='tsunami'){let gain=0;if(!FAST){sfx.wave();fx.push({k:'wave',life:1});toast('해일!','방해물을 모두 씻어내요')}
+  for(let r=RW-1;r>=0;r--){if(!FAST)await sleep(85);
+   for(let c=0;c<C;c++){if(!D.mask[r][c])continue;const t=G[r][c];
+    if(ice[r][c]>0){gain+=40*ice[r][c];ice[r][c]=0;burst(r,c,'#e8f9ff',6)}
+    if(t&&t.t===-1){G[r][c]=null;dying.push({t,x:c,y:r,life:1});gain+=80;burst(r,c,'#7fd0ff',10,1.3)}
+    if(t&&t.lock){t.lock=0;gain+=50;burst(r,c,'#e6ebf5',6)}}}
+  st.score+=gain;if(gain)floatTxt(C/2,RW/2,'+'+gain);updHud();
+  if(!FAST){shake=10;buzz(50)}gravity();refill();await settle();
+  const set=new Set();for(let c=0;c<C;c++){let n=0;for(let i=VR[c].length-1;i>=0&&n<2;i--,n++){const r=VR[c][i],t=G[r][c];if(t&&t.t>=0)set.add(r*C+c)}}
+  await resolve(set);await endCheck();return}
  if(id==='wand'){const pool=[];for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const t=G[r][c];if(colr(t)>=0&&!t.sp&&!t.lock&&!t.item)pool.push([r,c,t])}
   sfx.wand();const n=Math.min(pool.length,st.L>60?4:3);
   for(let i=0;i<n;i++){const[r,c,t]=pool.splice(rnd(pool.length),1)[0];t.sp=['h','v','b'][rnd(3)];t.born=1;
@@ -860,7 +889,7 @@ function startLevel(L){
  if(D.crates.length)g.push(`<li>${CASE_SVG}보석 진열장 ${D.crates.length}개 열기 <small style="color:var(--mute)">(안에 든 보석과 같은 색을 옆에서 맞추기)</small></li>`);
  if(D.goldN)g.push(`<li>${GOLD_SVG}금빛 바닥 ${D.goldN}칸 만들기 <small style="color:var(--mute)">(금빛 칸이 낀 줄을 맞추면 번져요)</small></li>`);
  D.cols.forEach(o=>g.push(`<li><img src="${ICON[o.t]}" alt="">${CNAME[o.t]} ${o.n}개 모으기</li>`));
- const tips=['금빛 배지가 달린 <b>선물 보석</b>을 깨면 그 아이템을 바로 얻어요.','보석을 깰 때마다 아래 <b>보물 게이지</b>가 차요. 가득 차면 아이템 1개!','4개를 한 줄로 맞추면 <b>줄무늬 보석</b>, 대각선 4개면 <b>십자 보석</b>이 생겨요.','ㄱ자나 T자로 맞추면 주변을 터뜨리는 <b>폭탄 보석</b>이 생겨요. 폭탄은 어떤 바위든 한 번에 부숴요.','5개를 한 줄로 맞추면 한 색을 모두 없애는 <b>무지개 구슬</b>이 생겨요.','<b>요술봉</b>을 쓰면 줄무늬·폭탄 보석이 바로 생겨요.','<b>바꾸기</b> 아이템은 맞지 않는 보석끼리도 자리를 바꿔 줘요. 보물 상자를 내릴 때 좋아요.'];
+ const tips=['금빛 배지가 달린 <b>선물 보석</b>을 깨면 그 아이템을 바로 얻어요.','보석을 깰 때마다 아래 <b>보물 게이지</b>가 차요. 가득 차면 아이템 1개!','4개를 한 줄로 맞추면 <b>줄무늬 보석</b>, 대각선 4개면 <b>십자 보석</b>이 생겨요.','ㄱ자나 T자로 맞추면 주변을 터뜨리는 <b>폭탄 보석</b>이 생겨요. 폭탄은 어떤 바위든 한 번에 부숴요.','5개를 한 줄로 맞추면 한 색을 모두 없애는 <b>무지개 구슬</b>이 생겨요.','<b>요술봉</b>을 쓰면 줄무늬·폭탄 보석이 바로 생겨요.','<b>해일</b> 아이템은 얼음·바위·이끼·사슬·진열장을 한 번에 씻어내요. 방해물이 많은 판에서 아껴 두세요.','<b>유성우</b>를 쓰면 유성 5개가 특수 보석이 되어 한꺼번에 터져요.'];
  let tip=tips[(L-1)%tips.length];if(L<=3)tip='옮긴 보석으로 <b>대각선</b> 3개를 맞춰도 깨져요! 4개·5개·가로세로 동시에 맞추면 특수 보석이 생겨요. 자세한 표는 게임 방법에 있어요.';
  if(L===13)tip='<b>사슬</b>에 묶인 보석은 움직일 수 없어요. 그 보석을 넣어 맞추거나 바로 옆에서 맞추면 사슬이 풀려요.';
  else if(L===17)tip='<b>보물 상자</b> 아래 보석을 깨서 상자를 맨 아래 칸(금색 화살표)까지 내리세요.';
@@ -1156,6 +1185,11 @@ function draw(){if(!$('#game').classList.contains('on')||!G.length||!BG)return;
    const ln=(w,col,a)=>{cx.globalAlpha=Math.min(1,e.life)*a;cx.strokeStyle=col;cx.lineWidth=w;cx.lineJoin='round';cx.beginPath();pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()};
    if(e.bolt){ln(S*.35,'#6fb6ff',.35);ln(S*.14,'#cfe8ff',.7)}ln(e.bolt?3:2.5,'#fff',1)}
   else if(e.k==='flash'){cx.globalAlpha=e.life*.55;cx.fillStyle=e.col||'#e8f4ff';cx.fillRect(0,0,W,H)}
+  /* 23차: 유성·해일 */
+  else if(e.k==='meteor'){const f=1-e.life;if(f<.55){const q=f/.55,sx=e.x+3.5*(1-q),sy=e.y-6*(1-q);cx.globalAlpha=1;const g=cx.createLinearGradient(sx*S,sy*S,(sx+1.6)*S,(sy-2.6)*S);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(.3,'rgba(255,150,60,.8)');g.addColorStop(1,'rgba(255,90,30,0)');cx.strokeStyle=g;cx.lineWidth=S*.28;cx.lineCap='round';cx.beginPath();cx.moveTo(sx*S,sy*S);cx.lineTo((sx+1.6)*S,(sy-2.6)*S);cx.stroke();cx.fillStyle='#fff6d8';cx.beginPath();cx.arc(sx*S,sy*S,S*.2,0,7);cx.fill()}
+   else{const q=(f-.55)/.45;cx.globalAlpha=1-q;const g=cx.createRadialGradient(e.x*S,e.y*S,0,e.x*S,e.y*S,S*(.5+1.2*q));g.addColorStop(0,'rgba(255,240,200,.9)');g.addColorStop(1,'rgba(255,120,40,0)');cx.fillStyle=g;cx.beginPath();cx.arc(e.x*S,e.y*S,S*(.5+1.2*q),0,7);cx.fill()}}
+  else if(e.k==='wave'){const f=1-e.life,top=H*(1.05-1.25*f);cx.globalAlpha=Math.min(1,e.life*2.5)*.55;const g=cx.createLinearGradient(0,top,0,top+S*2.4);g.addColorStop(0,'rgba(220,250,255,.95)');g.addColorStop(.15,'rgba(90,190,255,.8)');g.addColorStop(1,'rgba(30,90,200,0)');cx.fillStyle=g;
+   cx.beginPath();cx.moveTo(0,top+S*2.4);for(let x=0;x<=W;x+=S/4)cx.lineTo(x,top+Math.sin(x/S*1.6+now/90)*S*.18);cx.lineTo(W,top+S*2.4);cx.closePath();cx.fill()}
   /* 22차 연출 */
   else if(e.k==='sg'){cx.globalAlpha=Math.min(1,e.life*1.4);cx.fillStyle='#fff';const z=S*.16*e.sz*(.6+.4*Math.sin(e.life*12));starPath(cx,e.x*S,e.y*S,z);cx.fill()}
   else if(e.k==='gold'){cx.globalAlpha=e.life*.8;cx.fillStyle='#ffd76a';rr(cx,e.x*S+2,e.y*S+2,S-4,S-4,S*.16);cx.fill()}
@@ -1190,7 +1224,7 @@ function update(dt){let moving=false;
   else if(t.y>r){t.y=Math.max(r,t.y-9*dt);moving=true}
   if(t.x!==c){const sp=9*dt,d=c-t.x;t.x=Math.abs(d)<=sp?c:t.x+Math.sign(d)*sp;moving=true}}
  for(const d of dying)d.life-=dt*4;dying=dying.filter(d=>d.life>0);
- for(const e of fx){if(e.k==='p'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=9*dt;e.rot+=dt*6;e.life-=dt*1.6}else if(e.k==='t')e.life-=dt*(e.big?.75:1.3);else if(e.k==='zap')e.life-=dt*(e.bolt?2.2:3);else if(e.k==='flash')e.life-=dt*3.5;else if(e.k==='sg'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=3*dt;e.life-=dt*1.5}else if(e.k==='combo'||e.k==='edge')e.life-=dt*1.1;else if(e.k==='rays')e.life-=dt*1.4;else if(e.k==='sweep')e.life-=dt*.8;else if(e.k==='gold')e.life-=dt*1.8;else e.life-=dt*2.4}
+ for(const e of fx){if(e.k==='p'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=9*dt;e.rot+=dt*6;e.life-=dt*1.6}else if(e.k==='t')e.life-=dt*(e.big?.75:1.3);else if(e.k==='zap')e.life-=dt*(e.bolt?2.2:3);else if(e.k==='flash')e.life-=dt*3.5;else if(e.k==='sg'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=3*dt;e.life-=dt*1.5}else if(e.k==='combo'||e.k==='edge')e.life-=dt*1.1;else if(e.k==='rays')e.life-=dt*1.4;else if(e.k==='sweep')e.life-=dt*.8;else if(e.k==='gold')e.life-=dt*1.8;else if(e.k==='meteor')e.life-=dt*1.6;else if(e.k==='wave')e.life-=dt*.9;else e.life-=dt*2.4}
  if(!FAST&&D&&$('#game').classList.contains('on')&&(now/1000)%7<dt&&!fx.some(e=>e.k==='sweep'))fx.push({k:'sweep',life:1});
  fx=fx.filter(e=>e.life>0);shake*=Math.pow(.02,dt);
  if(!moving&&waiters.length)waiters.splice(0).forEach(f=>f());
@@ -1321,8 +1355,9 @@ ITEMS.forEach(i=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,
  [[150,40,22],[420,30,16],[640,120,20],[90,250,14]].forEach(([x,y,R])=>{lg.save();lg.shadowColor='#fff';lg.shadowBlur=12;starPath(lg,x,y,R);lg.fill();lg.restore()})}
 {const sp=$('#spk');for(let i=0;i<26;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.animationDelay=(Math.random()*3.2).toFixed(2)+'s';const z=1+Math.random()*3;e.style.width=e.style.height=z+'px';sp.appendChild(e)}}
 homeRefresh();requestAnimationFrame(frame);cloudInit();
+if(gift23)setTimeout(()=>toast('새 아이템: 유성우 · 해일','바꾸기·섞기는 같은 개수만큼 유성우·해일로 바뀌었어요'),gift9||gift14?5200:900);
 if(gift14)setTimeout(()=>toast('이동권 35장을 드렸어요','이동이 모자라면 원하는 만큼 골라 쓰세요'),gift9?2600:700);
-if(gift9)setTimeout(()=>toast('새 아이템 3종을 1개씩 드렸어요','레이저 · 바꾸기 · 요술봉'),600);
+if(gift9)setTimeout(()=>toast('새 아이템 3종을 1개씩 드렸어요','레이저 · 유성우 · 요술봉'),600);
 /* 난이도 측정용 자동 플레이 (개발용) */
 window.__dbg={get st(){return st},fx:o=>fx.push(o),swap:(...a)=>trySwap(...a),best:()=>bestMove(),goals:()=>goalsLeft(),sv:()=>save,win:()=>win(),fail:()=>fail(),G:()=>G,icon(z,mask){const c=document.createElement("canvas");c.width=c.height=z;const g=c.getContext("2d");const bg=g.createRadialGradient(z*.5,z*.3,0,z*.5,z*.5,z*.75);bg.addColorStop(0,"#7a2f94");bg.addColorStop(1,"#1d0b24");g.fillStyle=bg;g.fillRect(0,0,z,z);if(!mask){g.strokeStyle="#f0c36a";g.lineWidth=z*.04;g.strokeRect(z*.06,z*.06,z*.88,z*.88)}const k=mask?.55:.72;g.drawImage(gemSprite(0,z*k,5),z*(1-k)/2,z*(1-k)/2+z*.02);g.fillStyle="#fff";g.shadowColor="#fff";g.shadowBlur=z*.03;starPath(g,z*(mask?.7:.76),z*(mask?.3:.24),z*.07);g.fill();return c.toDataURL()},sheet(){const z=96,c=document.createElement("canvas");c.width=z*7;c.height=z*NSET;const g=c.getContext("2d");GEMSETS.forEach((P,i)=>{g.fillStyle=P.bg[0];g.fillRect(0,i*z,z*7,z);for(let t=0;t<7;t++)g.drawImage(gemSprite(t,z,i),t*z,i*z)});return c.toDataURL()},levelDef,startLevel,hasMoves,
  async probe(L,runs=8){FAST=true;const U=[],SP=[];for(let i=0;i<runs;i++){startLevel(L);st.moves=9999;st.target=0;st.busy=false;let used=0;
