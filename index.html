@@ -411,6 +411,9 @@ const sfx={
  wave(){if(!sndOn())return;const t=AC.currentTime;/* 밀려오는 파도 → 철썩 → 쓸려 나가는 소리 */
   nz(BN,t,1.1,'lowpass',180,1400,.55,.5,.8,.4);nz(NB,t+.35,.9,'bandpass',900,2600,.35,.25,1,.4);nz(NB,t+.9,.5,'highpass',3000,0,.4,.005,.8,.5);nz(BN,t+.9,1.4,'lowpass',1200,150,.45,.02,.8,.5);
   for(let i=0;i<8;i++)nz(NB,t+1+Math.random()*.8,.05,'bandpass',2500+Math.random()*3000,0,.08,.002,3,.3)},
+ hole(){if(!sndOn())return;const t=AC.currentTime;os('sine',t,1,300,40,.3,.05,.4,1);nz(BN,t,1,'lowpass',1500,80,.5,.2,.8,.5);os('triangle',t,.8,1200,150,.05,.05,.3)},
+ tornado(){if(!sndOn())return;const t=AC.currentTime;nz(NB,t,1.1,'bandpass',300,2500,.45,.2,3,.4);nz(BN,t,1.1,'lowpass',400,900,.4,.3,.8,.4)},
+ fire(){if(!sndOn())return;const t=AC.currentTime;nz(BN,t,.9,'lowpass',2500,300,.7,.05,.8,.4,1);nz(NB,t,.8,'bandpass',1200,600,.3,.05,1,.3)},
  firework(){if(!sndOn())return;const t=AC.currentTime;for(let i=0;i<4;i++){const T=t+i*.11;os('sine',T,.42,500,2400,.05,.01,.3);nz(NB,T,.4,'highpass',3000,0,.08,.05,1,.3);nz(NB,T+.45,.05,'lowpass',2500,0,.9,.001,.8,.5,1);os('sine',T+.45,.3,120,50,.35,.002,.3,1);for(let k=0;k<6;k++)nz(NB,T+.5+Math.random()*.5,.03,'bandpass',3000+Math.random()*4000,0,.12,.001,3,.4)}},
  wand(){[1319,1568,1976,2349,2637,3136,3520].forEach((f,i)=>{tone(f,.22,'sine',.05,i*.05);tone(f*2,.12,'triangle',.02,i*.05+.02)});noise(.9,.07,'highpass',8000,0,.1);tone(2093,.9,'sine',.04,.4);tone(2637,.9,'sine',.03,.45)},
  chain(){if(!sndOn())return;const t=AC.currentTime;os('triangle',t,.14,2300,2200,.12,.001,.3);os('sine',t,.35,3400,3350,.07,.001,.35);nz(NB,t,.05,'highpass',5000,0,.25,.001,1,.2);os('triangle',t+.07,.1,1700,1650,.08,.001,.3)},
@@ -458,11 +461,21 @@ const FEST=[
  {n:'번개 폭풍',e:'⚡',ev:'storm',every:3,d:'3번 움직일 때마다 번개가 한 가지 색 보석을 몽땅 깨요'},
  {n:'레이저 쇼',e:'🌈',ev:'laser',every:2,d:'2번 움직일 때마다 무지개 레이저 3줄기가 판을 가로질러요'},
  {n:'파도 축제',e:'🌊',ev:'wave',every:3,d:'3번 움직일 때마다 큰 파도가 아래 두 줄을 쓸어가요'},
- {n:'대폭발 축제',e:'💥',ev:'mega',every:3,d:'3번 움직일 때마다 거대 폭탄이 5×5칸을 날려 버려요'}];
+ {n:'대폭발 축제',e:'💥',ev:'mega',every:3,d:'3번 움직일 때마다 거대 폭탄이 5×5칸을 날려 버려요'},
+ /* 26차: 새 축제 6가지 */
+ {n:'블랙홀 축제',e:'🌀',ev:'hole',every:3,d:'3번 움직일 때마다 블랙홀이 열려 둘레 보석을 빨아들여요'},
+ {n:'회오리 축제',e:'🌪️',ev:'tornado',every:3,d:'3번 움직일 때마다 회오리가 세로 두 줄을 휩쓸어요'},
+ {n:'별빛 십자',e:'✨',ev:'diag',every:2,d:'2번 움직일 때마다 별빛이 대각선으로 X자를 그으며 터뜨려요'},
+ {n:'용의 불꽃',e:'🐉',ev:'dragon',every:3,d:'3번 움직일 때마다 용이 불을 뿜어 가로 두 줄을 태워요'},
+ {n:'팝콘 축제',e:'🍿',ev:'popcorn',every:2,d:'2번 움직일 때마다 보석 12개가 팝콘처럼 톡톡 튀어 터져요'},
+ {n:'프리즘 축제',e:'🔮',ev:'prism',every:4,d:'4번 움직일 때마다 프리즘 빛이 두 가지 색 보석을 몽땅 없애요'}];
+/* 처음 한 바퀴(5~60단계)는 하나씩 소개, 65단계부터는 두 가지가 섞인 판, 125단계부터는 가끔 세 가지 */
+function festMix(L){const i=L/5-1,a=i%FEST.length;if(i<FEST.length)return[a];if(i>=24&&i%6===5)return[a,(a+4)%12,(a+8)%12];return i%2?[a,(a+5)%12]:[a]}
+const festName=D=>D.fvs.map(i=>FEST[i].n).join(' + '),festEmo=D=>D.fvs.map(i=>FEST[i].e).join('');
 const FEST_START=[['b',2],['h',1],['v',1]],FEST_RAIN=.04,FEST_POOL=['h','v','b'];
 /* 25차: 점수 내기(축제) 판은 5·10·15·20… 5의 배수 단계. 그 밖의 점수 판은 다른 목표로 */
-const FMV=L=>14+Math.min(6,L/35|0);
-const FT={5:566,10:778,15:666,20:686,25:508,30:668,35:715,40:700,45:625,50:934,55:557,60:685,65:731,70:868,75:626,80:911,85:485,90:641,95:682,100:955,105:1000,110:1016,115:749,120:895,125:574,130:752,135:970,140:1252,145:672,150:941,155:764,160:769,165:1120,170:1036,175:784,180:818,185:975,190:1204,195:1031,200:1200};/* 축제 판 목표 점수(÷50), 자동 플레이로 측정 */
+const FMV=L=>Math.round((14+Math.min(6,L/35|0))*1.75);/* 26차: 축제 판 길이 1.75배 */
+const FT={5:1280,10:1519,15:908,20:1352,25:1092,30:1004,35:1356,40:1056,45:905,50:1407,55:1168,60:1385,65:1040,70:1946,75:1146,80:1893,85:743,90:1607,95:1177,100:2001,105:1438,110:1896,115:1594,120:2074,125:1230,130:1385,135:1545,140:2687,145:1436,150:2639,155:1331,160:1423,165:1835,170:2056,175:1545,180:2807,185:1530,190:2166,195:1754,200:2645};/* 축제 판 목표 점수(÷50), 자동 플레이로 측정 */
 const isFest=L=>L%5===0;
 const DIFF={easy:{name:'진주',lv:'초급',mul:1.3,d:'이동 넉넉'},normal:{name:'사파이어',lv:'중급',mul:1,d:'보통'},hard:{name:'다이아몬드',lv:'고급',mul:.77,d:'이동↓ 보상↑'}};
 const setOf=L=>((L-1)/5|0)%20;/* 22차: 5단계마다 새 보석, 20가지 (100단계마다 한 바퀴) */
@@ -502,7 +515,7 @@ function levelDef(L0){
  const dbl=L>=51&&kinds.includes('chain')?(L===51?.5:.3+R2()*.2):0;
  const shape=L<6?null:SHAPES[(R()<.35)?0:1+Math.floor(R()*(SHAPES.length-1))];
  const mask=Array.from({length:RW},(_,r)=>Array.from({length:C},(_,c)=>!shape||shape[r][c]==='x'));
- const d={L:L0,h,boss,colors,kinds,mask,set:setOf(L0),ice:new Map(),stones:[],chains:[],chain2:0,moss:[],timers:0,goldInit:[],goldN:0,crates:[],bonus:isFest(L),fv:(L/5-1)%FEST.length,gift:L>=21&&p===4,drop:0,cols:[],target:r50(1100+2600*h),itemStart:R()<.35?1:0,itemRate:.003};
+ const d={L:L0,h,boss,colors,kinds,mask,set:setOf(L0),ice:new Map(),stones:[],chains:[],chain2:0,moss:[],timers:0,goldInit:[],goldN:0,crates:[],bonus:isFest(L),fvs:isFest(L)?festMix(L):[0],gift:L>=21&&p===4,drop:0,cols:[],target:r50(1100+2600*h),itemStart:R()<.35?1:0,itemRate:.003};
  const valid=(r,c)=>mask[r][c],q=QT[L-1]||1;
  const sym=(n,r0,r1,avoid)=>{const out=new Set();let g=0;while(out.size<n&&g++<800){const r=r0+Math.floor(R()*(r1-r0+1)),c=Math.floor(R()*4);for(const cc of[c,C-1-c]){if(valid(r,cc)&&!avoid.has(r*C+cc))out.add(r*C+cc)}}return[...out]};
  let need=d.target/115,extra=0;
@@ -743,7 +756,7 @@ async function waveRun(free){let gain=0;if(!FAST){sfx.wave();fx.push({k:'wave',l
   const set=new Set();for(let c=0;c<C;c++){let n=0;for(let i=VR[c].length-1;i>=0&&n<2;i--,n++){const r=VR[c][i],t=G[r][c];if(t&&t.t>=0)set.add(r*C+c)}}
   await resolve(set)}
 /* 25차 축제 이벤트: 움직이는 횟수마다 저절로 펑펑 */
-async function festEvent(){const f=FEST[D.fv];if(!FAST){floatTxt(C/2,RW/2-1,f.e+' '+f.n.replace(' 축제','')+'!',1);buzz(30)}
+async function festEvent(fi=D.fvs[0]){const f=FEST[fi];if(!FAST){floatTxt(C/2,RW/2-1,f.e+' '+f.n.replace(' 축제','')+'!',1);buzz(30)}
  if(f.ev==='meteor')return meteorRun(3,true);
  if(f.ev==='wave')return waveRun(true);
  const pool=[];for(let r=0;r<RW;r++)for(let c=0;c<C;c++)if(colr(G[r][c])>=0)pool.push(r*C+c);if(!pool.length)return;
@@ -764,6 +777,21 @@ async function festEvent(){const f=FEST[D.fv];if(!FAST){floatTxt(C/2,RW/2-1,f.e+
  else if(f.ev==='mega'){const r=2+rnd(RW-4),c=1+rnd(C-2);if(!FAST){sfx.bomb();fx.push({k:'rays',x:c+.5,y:r+.5,life:1.2,col:'#ffb04a'});await sleep(330)}
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){add(r+i,c+j);if(G[r+i]&&G[r+i][c+j])crush(G[r+i][c+j])}
   if(!FAST){fx.push({k:'ring',x:c+.5,y:r+.5,R:3.5,life:1},{k:'ring',x:c+.5,y:r+.5,R:5,life:1.3,col:'#ff7a2f'},{k:'flash',life:1,col:'#ffd9a0'},{k:'edge',life:1,hue:25});shake=18}}
+ else if(f.ev==='hole'){const r=2+rnd(RW-4),c=1+rnd(C-2);if(!FAST){sfx.hole();fx.push({k:'hole',x:c+.5,y:r+.5,life:1.4})}
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(i*i+j*j<=5)add(r+i,c+j);
+  if(!FAST){for(const k of set){const rr=k/C|0,cc=k%C;for(let q=0;q<3;q++)fx.push({k:'p',x:cc+.5+(Math.random()-.5),y:rr+.5+(Math.random()-.5),vx:(c-cc)*2.2,vy:(r-rr)*2.2-.5,col:['#b07cff','#5b8cff','#fff'][q],life:.9,rot:0,sz:.7})}await sleep(650);shake=10}}
+ else if(f.ev==='tornado'){const c=rnd(C-1);if(!FAST){sfx.tornado();fx.push({k:'torn',x:c+1,life:1.3})}
+  for(let y=0;y<RW;y++){add(y,c);add(y,c+1);if(!FAST&&ok(y,c)){burst(y,c,'#cfe6ff',3,1.4);burst(y,c+1,'#cfe6ff',3,1.4)}}if(!FAST){await sleep(500);shake=8}}
+ else if(f.ev==='diag'){if(!FAST)sfx.laser();for(let n=0;n<2&&pool.length;n++){const k=pool.splice(rnd(pool.length),1)[0],r=k/C|0,c=k%C;
+   for(let d=-10;d<=10;d++){add(r+d,c+d);add(r+d,c-d)}if(!FAST){fx.push({k:'dbeam',x:c+.5,y:r+.5,a:1,life:1.3},{k:'dbeam',x:c+.5,y:r+.5,a:-1,life:1.3},{k:'rays',x:c+.5,y:r+.5,life:1,col:'#fff6c8'});await sleep(160)}}
+  if(!FAST)shake=8}
+ else if(f.ev==='dragon'){if(!FAST)sfx.fire();const rows=[];while(rows.length<2){const r=rnd(RW);if(!rows.includes(r))rows.push(r)}
+  for(let x=0;x<C;x++){for(const r of rows){add(r,x);if(!FAST&&ok(r,x)){for(let q=0;q<4;q++)fx.push({k:'p',x:x+.5,y:r+.5,vx:2+Math.random()*3,vy:-1-Math.random()*2.5,col:['#ff5a1f','#ffb43a','#ffe39f','#ff2d2d'][q],life:.9,rot:0,sz:.9})}}if(!FAST)await sleep(55)}
+  if(!FAST){for(const r of rows)fx.push({k:'beam',d:'h',i:r,life:1.2,col:'#ff7a2f'});shake=9}}
+ else if(f.ev==='popcorn'){for(let n=0;n<12&&pool.length;n++){const k=pool.splice(rnd(pool.length),1)[0],r=k/C|0,c=k%C;set.add(k);if(!FAST){burst(r,c,'#fff6d8',8,1.3);fx.push({k:'ring',x:c+.5,y:r+.5,R:.7,life:1,col:'#ffe39f'});tone(700+rnd(900),.06,'triangle',.06);noise(.04,.08,'highpass',3000);await sleep(70)}}}
+ else if(f.ev==='prism'){const cnt=[0,0,0,0,0,0,0];for(const k of pool)cnt[colr(at(k))]++;const c1=cnt.indexOf(Math.max(...cnt));cnt[c1]=-1;const c2=cnt.indexOf(Math.max(...cnt));if(!FAST){sfx.zap();sfx.wand()}
+  for(const k of pool)if(colr(at(k))===c1||colr(at(k))===c2){set.add(k);if(!FAST)fx.push({k:'zap',x0:C/2,y0:RW/2,x:k%C+.5,y:(k/C|0)+.5,life:1.1})}
+  if(!FAST){for(let i=0;i<3;i++)fx.push({k:'ring',x:C/2,y:RW/2,R:3+i*1.5,life:1+i*.2,col:`hsl(${i*120},100%,70%)`});fx.push({k:'flash',life:1,col:'#f0e0ff'});shake=10;await sleep(300)}}
  if(!FAST)buzz(50);
  await resolve(set)}
 async function useItem(id,k,n){
@@ -821,7 +849,7 @@ function timerTick(){let zero=false;for(const row of G)for(const t of row)if(t&&
 async function endCheck(){
  if(st.lastMv==null)st.lastMv=st.moves;
  if(st.moves<st.lastMv){mossTick();if(timerTick()&&!goalsMet()){st.lastMv=st.moves;updHud();await sleep(300);timeUp();return}if(!hasMoves()&&!FAST)await shuffleBoard();
-  if(D.bonus&&st.moves>0&&!goalsMet()&&(D.moves-st.moves)%FEST[D.fv].every===0){st.lastMv=st.moves;await festEvent();return endCheck()}}
+  if(D.bonus&&st.moves>0&&!goalsMet()){const mv=D.moves-st.moves,tr=D.fvs.filter(i=>mv%FEST[i].every===0);if(tr.length){st.lastMv=st.moves;for(const i of tr){if(!FAST&&tr.length>1)await sleep(250);await festEvent(i)}return endCheck()}}}
  st.lastMv=st.moves;updHud();
  if(goalsMet()){await win();return}
  if(st.moves<=0){await sleep(300);fail();return}
@@ -887,7 +915,7 @@ const CLOCK_SVG='<svg class="gi" viewBox="0 0 24 24"><circle cx="12" cy="13" r="
 const CASE_SVG='<svg class="gi" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#2b3550" stroke="#f0c36a" stroke-width="1.6"/><rect x="5.5" y="5.5" width="13" height="13" rx="2" fill="#bfe6ff" fill-opacity=".35" stroke="#e8f6ff" stroke-width=".8"/><path d="M12 8l3.5 3.5L12 16l-3.5-4.5z" fill="#ff5a8a" stroke="#fff" stroke-width=".6"/><path d="M7 7l4 0-4 4z" fill="#fff" fill-opacity=".6"/></svg>';
 const GOLD_SVG='<svg class="gi" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#e3a843" stroke="#ffe39f" stroke-width="1.4"/><path d="M5 15L15 5M9 19L19 9" stroke="#fff6c8" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>';
 const CHEST_SVG='<svg class="gi" viewBox="0 0 24 24"><path d="M3 11h18v10H3z" fill="#9a5a24" stroke="#4a2306"/><path d="M3 11c0-4 3-6.5 9-6.5s9 2.5 9 6.5z" fill="#c07a34" stroke="#4a2306"/><path d="M6.5 5.5v15.5M17.5 5.5v15.5" stroke="#f0c36a" stroke-width="2"/><rect x="10" y="9.5" width="4" height="5" rx="1" fill="#ffe39f" stroke="#4a2306" stroke-width=".8"/></svg>';
-function goalHtml(){const g=goalsLeft(),a=[];if(D.bonus)a.push(`<span class="chip bon">${FEST[D.fv].e} ${FEST[D.fv].n} · 점수 2배</span>`);
+function goalHtml(){const g=goalsLeft(),a=[];if(D.bonus)a.push(`<span class="chip bon">${festEmo(D)} ${D.fvs.length>1?D.fvs.length+'가지 축제':FEST[D.fvs[0]].n} · 점수 2배</span>`);
  if(D.ice.size)a.push(`<span class="chip ${g.iceN?'':'done'}"><i class="gi ice"></i>얼음 <b>${g.iceN||'완료'}</b></span>`);
  if(D.stones.length)a.push(`<span class="chip ${g.stN?'':'done'}"><i class="gi stone"></i>바위 <b>${g.stN||'완료'}</b></span>`);
  if(D.chains.length)a.push(`<span class="chip ${g.chN?'':'done'}">${CHAIN_SVG}사슬 <b>${g.chN||'완료'}</b></span>`);
@@ -927,7 +955,7 @@ function startLevel(L){
  if(D.moss.length)g.push(`<li>${MOSS_SVG}이끼 모두 없애기 <small style="color:var(--mute)">(그냥 두면 번져요)</small></li>`);
  if(D.timers)g.push(`<li>${CLOCK_SVG}시계 보석 ${D.timers}개를 숫자가 0이 되기 전에 깨기</li>`);
  if(D.gift)g.push(`<li>🎁 선물 판! 특수 보석 3개를 갖고 시작해요</li>`);
- if(D.bonus)g.unshift(`<li class="bonli"><span>${FEST[D.fv].e}</span><span><b>축제 판 · ${FEST[D.fv].n}!</b> ${FEST[D.fv].d}. 모든 점수가 2배예요. 마음껏 터뜨려 보세요</span></li>`);
+ if(D.bonus)g.unshift(`<li class="bonli"><span>${festEmo(D)}</span><span><b>축제 판 · ${festName(D)}!</b> ${D.fvs.map(i=>FEST[i].d).join('. ')}. 모든 점수가 2배예요. 마음껏 터뜨려 보세요</span></li>`);
  if(D.drop)g.push(`<li>${CHEST_SVG}보물 상자 ${D.drop}개를 맨 아래로 내리기</li>`);
  if(D.crates.length)g.push(`<li>${CASE_SVG}보석 진열장 ${D.crates.length}개 열기 <small style="color:var(--mute)">(안에 든 보석과 같은 색을 옆에서 맞추기)</small></li>`);
  if(D.goldN)g.push(`<li>${GOLD_SVG}금빛 바닥 ${D.goldN}칸 만들기 <small style="color:var(--mute)">(금빛 칸이 낀 줄을 맞추면 번져요)</small></li>`);
@@ -1232,6 +1260,11 @@ function draw(){if(!$('#game').classList.contains('on')||!G.length||!BG)return;
   else if(e.k==='meteor'){const f=1-e.life;if(f<.55){const q=f/.55,sx=e.x+3.5*(1-q),sy=e.y-6*(1-q);cx.globalAlpha=1;const g=cx.createLinearGradient(sx*S,sy*S,(sx+1.6)*S,(sy-2.6)*S);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(.3,'rgba(255,150,60,.8)');g.addColorStop(1,'rgba(255,90,30,0)');cx.strokeStyle=g;cx.lineWidth=S*.28;cx.lineCap='round';cx.beginPath();cx.moveTo(sx*S,sy*S);cx.lineTo((sx+1.6)*S,(sy-2.6)*S);cx.stroke();cx.fillStyle='#fff6d8';cx.beginPath();cx.arc(sx*S,sy*S,S*.2,0,7);cx.fill()}
    else{const q=(f-.55)/.45;cx.globalAlpha=1-q;const g=cx.createRadialGradient(e.x*S,e.y*S,0,e.x*S,e.y*S,S*(.5+1.2*q));g.addColorStop(0,'rgba(255,240,200,.9)');g.addColorStop(1,'rgba(255,120,40,0)');cx.fillStyle=g;cx.beginPath();cx.arc(e.x*S,e.y*S,S*(.5+1.2*q),0,7);cx.fill()}}
   else if(e.k==='rocket'){const q=Math.min(1,(1-e.life)/.85),y=RW+.5+(e.y-RW-.5)*q;cx.globalAlpha=1;const g=cx.createLinearGradient(e.x*S,y*S,e.x*S,(y+1.8)*S);g.addColorStop(0,'rgba(255,250,220,1)');g.addColorStop(1,'rgba(255,120,200,0)');cx.strokeStyle=g;cx.lineWidth=S*.14;cx.lineCap='round';cx.beginPath();cx.moveTo(e.x*S,y*S);cx.lineTo(e.x*S,(y+1.8)*S);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(e.x*S,y*S,S*.12,0,7);cx.fill()}
+  else if(e.k==='hole'){const a=Math.min(1,e.life*1.5);cx.save();cx.translate(e.x*S,e.y*S);cx.rotate(now/120);cx.globalAlpha=a*.8;
+   for(let i=0;i<4;i++){cx.rotate(Math.PI/2);const g=cx.createLinearGradient(0,0,S*2.4,0);g.addColorStop(0,'#fff');g.addColorStop(.3,'#b07cff');g.addColorStop(1,'rgba(60,40,160,0)');cx.strokeStyle=g;cx.lineWidth=S*.22;cx.beginPath();cx.arc(S*.6,0,S*1.2,Math.PI,Math.PI*1.8);cx.stroke()}
+   cx.restore();cx.globalCompositeOperation='source-over';cx.globalAlpha=a;cx.fillStyle='#0a0414';cx.beginPath();cx.arc(e.x*S,e.y*S,S*.55*(1.4-e.life*.4),0,7);cx.fill();cx.globalCompositeOperation='lighter'}
+  else if(e.k==='torn'){cx.globalAlpha=Math.min(1,e.life*1.4)*.6;for(let i=0;i<14;i++){const y=i/14*H,w=S*(.4+.9*i/14),ph=now/80+i;const x=e.x*S+Math.sin(ph*.7)*S*.25;cx.strokeStyle=i%2?'#dff1ff':'#8fc8ff';cx.lineWidth=S*.12;cx.beginPath();cx.ellipse(x,y,w,S*.16,0,0,7);cx.stroke()}}
+  else if(e.k==='dbeam'){cx.save();cx.translate(e.x*S,e.y*S);cx.rotate(e.a*Math.PI/4);const h=S*.7*e.life;cx.globalAlpha=Math.min(1,e.life);const g=cx.createLinearGradient(0,-h,0,h);g.addColorStop(0,'rgba(255,230,140,0)');g.addColorStop(.5,'rgba(255,250,220,1)');g.addColorStop(1,'rgba(255,230,140,0)');cx.fillStyle=g;cx.fillRect(-H*1.5,-h,H*3,h*2);cx.restore()}
   else if(e.k==='wave'){const f=1-e.life,top=H*(1.05-1.25*f);cx.globalAlpha=Math.min(1,e.life*2.5)*.55;const g=cx.createLinearGradient(0,top,0,top+S*2.4);g.addColorStop(0,'rgba(220,250,255,.95)');g.addColorStop(.15,'rgba(90,190,255,.8)');g.addColorStop(1,'rgba(30,90,200,0)');cx.fillStyle=g;
    cx.beginPath();cx.moveTo(0,top+S*2.4);for(let x=0;x<=W;x+=S/4)cx.lineTo(x,top+Math.sin(x/S*1.6+now/90)*S*.18);cx.lineTo(W,top+S*2.4);cx.closePath();cx.fill()}
   /* 22차 연출 */
@@ -1268,7 +1301,7 @@ function update(dt){let moving=false;
   else if(t.y>r){t.y=Math.max(r,t.y-9*dt);moving=true}
   if(t.x!==c){const sp=9*dt,d=c-t.x;t.x=Math.abs(d)<=sp?c:t.x+Math.sign(d)*sp;moving=true}}
  for(const d of dying)d.life-=dt*4;dying=dying.filter(d=>d.life>0);
- for(const e of fx){if(e.k==='p'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=9*dt;e.rot+=dt*6;e.life-=dt*1.6}else if(e.k==='t')e.life-=dt*(e.big?.75:1.3);else if(e.k==='zap')e.life-=dt*(e.bolt?2.2:3);else if(e.k==='flash')e.life-=dt*3.5;else if(e.k==='sg'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=3*dt;e.life-=dt*1.5}else if(e.k==='combo'||e.k==='edge')e.life-=dt*1.1;else if(e.k==='rays')e.life-=dt*1.4;else if(e.k==='sweep')e.life-=dt*.8;else if(e.k==='gold')e.life-=dt*1.8;else if(e.k==='meteor')e.life-=dt*1.6;else if(e.k==='rocket')e.life-=dt*2;else if(e.k==='wave')e.life-=dt*.9;else e.life-=dt*2.4}
+ for(const e of fx){if(e.k==='p'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=9*dt;e.rot+=dt*6;e.life-=dt*1.6}else if(e.k==='t')e.life-=dt*(e.big?.75:1.3);else if(e.k==='zap')e.life-=dt*(e.bolt?2.2:3);else if(e.k==='flash')e.life-=dt*3.5;else if(e.k==='sg'){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=3*dt;e.life-=dt*1.5}else if(e.k==='combo'||e.k==='edge')e.life-=dt*1.1;else if(e.k==='rays')e.life-=dt*1.4;else if(e.k==='sweep')e.life-=dt*.8;else if(e.k==='gold')e.life-=dt*1.8;else if(e.k==='meteor')e.life-=dt*1.6;else if(e.k==='rocket')e.life-=dt*2;else if(e.k==='hole'||e.k==='torn'||e.k==='dbeam')e.life-=dt*1.3;else if(e.k==='wave')e.life-=dt*.9;else e.life-=dt*2.4}
  if(!FAST&&D&&$('#game').classList.contains('on')&&(now/1000)%7<dt&&!fx.some(e=>e.k==='sweep'))fx.push({k:'sweep',life:1});
  fx=fx.filter(e=>e.life>0);shake*=Math.pow(.02,dt);
  if(!moving&&waiters.length)waiters.splice(0).forEach(f=>f());
@@ -1300,7 +1333,7 @@ function mvSet(n){mvN=Math.max(1,Math.min(save.inv.moves||0,n));$('#mvN').textCo
 $('#items').addEventListener('animationend',e=>e.target.classList.remove('bump'));
 $('#bnX').onclick=()=>{st.mode=null;banner();updItems()};
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;unlock();const a=b.dataset.act;
- if(a==='go'){closeModal();if(D&&D.bonus){sfx.fanfare();toast(`${FEST[D.fv].e} ${FEST[D.fv].n} 시작!`,FEST[D.fv].d);settle().then(async()=>{await sleep(500);await festEvent();await endCheck()});for(let i=0;i<60;i++)fx.push({k:'p',x:Math.random()*C,y:-.5-Math.random()*2,vx:(Math.random()-.5)*2,vy:Math.random()*2,col:['#ffe39f','#ffd76a','#fff6c8',COL[rnd(6)]][rnd(4)],life:1.6,rot:Math.random()*6,sz:.8+Math.random()*.6});fx.push({k:'edge',life:1,hue:45})}else settle().then(()=>{st.busy=false})}
+ if(a==='go'){closeModal();if(D&&D.bonus){sfx.fanfare();toast(`${festEmo(D)} ${festName(D)} 시작!`,D.fvs.length>1?'여러 축제가 한꺼번에 열려요':FEST[D.fvs[0]].d);settle().then(async()=>{await sleep(500);for(const i of D.fvs){await festEvent(i);await sleep(200)}await endCheck()});for(let i=0;i<60;i++)fx.push({k:'p',x:Math.random()*C,y:-.5-Math.random()*2,vx:(Math.random()-.5)*2,vy:Math.random()*2,col:['#ffe39f','#ffd76a','#fff6c8',COL[rnd(6)]][rnd(4)],life:1.6,rot:Math.random()*6,sz:.8+Math.random()*.6});fx.push({k:'edge',life:1,hue:45})}else settle().then(()=>{st.busy=false})}
  else if(a==='close'||a==='resume')closeModal();
  else if(a==='jump'){const n=Math.max(1,parseInt($('#jumpN').value,10)||1);if(n>save.unlocked){toast('아직 열리지 않은 단계예요',`지금은 ${save.unlocked}단계까지 갈 수 있어요`);return}startLevel(n)}
  else if(a==='logout'){closeModal();if(FB){FB.A.signOut(FB.auth).then(()=>toast('로그아웃했어요','이 기기에는 기록이 그대로 있어요'))}}
@@ -1409,9 +1442,9 @@ window.__dbg={get st(){return st},fx:o=>fx.push(o),swap:(...a)=>trySwap(...a),be
    while(used<300&&(onlyScore?used<15:!goalsMet())){const mv=bestMove();if(!mv){await shuffleBoard();continue}used++;await trySwap(...mv);st.busy=false}
    U.push(onlyScore?0:used);SP.push(st.score/Math.max(1,used))}
   FAST=false;U.sort((a,b)=>a-b);SP.sort((a,b)=>a-b);return[U[runs>>1],Math.round(SP[runs>>1])]},
- async sim(L,limit=200){FAST=true;startLevel(L);st.moves=9999;st.busy=false;if(D.bonus){await festEvent()}let used=0;
+ async sim(L,limit=200){FAST=true;startLevel(L);st.moves=9999;st.busy=false;if(D.bonus){for(const i of D.fvs)await festEvent(i)}let used=0;
   while(!goalsMet()&&used<limit){const mv=bestMove();if(!mv){await shuffleBoard();continue}used++;await trySwap(...mv);st.busy=false}
-  FAST=false;return{used,met:goalsMet(),lost:!!st.lost}},async run(L){FAST=true;startLevel(L);st.target=1e12;st.busy=false;if(D.bonus){await festEvent()}let used=0;while(used<D.moves&&!st.lost&&st.moves>0){const mv=bestMove();if(!mv){await shuffleBoard();continue}used++;await trySwap(...mv);st.busy=false}FAST=false;return st.score},def:L=>{const d=levelDef(L);return{k:d.kinds,m:d.moves,moss:d.moss.length,tm:d.timers,c2:d.chain2,gift:d.gift,set:d.set,gold:d.goldN,cr:d.crates.length}}};
+  FAST=false;return{used,met:goalsMet(),lost:!!st.lost}},async run(L){FAST=true;startLevel(L);st.target=1e12;st.busy=false;if(D.bonus){for(const i of D.fvs)await festEvent(i)}let used=0;while(used<D.moves&&!st.lost&&st.moves>0){const mv=bestMove();if(!mv){await shuffleBoard();continue}used++;await trySwap(...mv);st.busy=false}FAST=false;return st.score},def:L=>{const d=levelDef(L);return{k:d.kinds,m:d.moves,moss:d.moss.length,tm:d.timers,c2:d.chain2,gift:d.gift,set:d.set,gold:d.goldN,cr:d.crates.length}}};
 function bestMove(){let best=null,bv=-1;for(const[r,c,r2,c2]of allSwaps()){const A=G[r][c],B=G[r2][c2];let v=0;
   if(A.sp==='r'||B.sp==='r'||(A.sp&&B.sp))v=20;else{G[r][c]=B;G[r2][c2]=A;const runs=findRuns([r*C+c,r2*C+c2]);if(runs.length&&D.drop){if(A.t===-2&&r2>r)v+=4;if(B.t===-2&&r2>r)v-=2}
    for(const run of runs){v+=run.cells.length+(run.cells.length>3?4:0);for(const k of run.cells){const rr2=k/C|0,cc=k%C;if(ice[rr2][cc])v+=2.5;const tk=at(k);if(tk&&tk.lock)v+=3;if(tk&&tk.tm)v+=3+6/Math.max(1,tk.tm);for(const[dr,dc]of D4){if(ok(rr2+dr,cc+dc)){const s=G[rr2+dr][cc+dc];if(s&&s.lock)v+=2}}if(D.drop){for(let u=rr2-1;u>=0;u--){const x=G[u][cc];if(x&&x.t===-2){v+=1.5+u*.3;break}}}if(D.cols.some(o=>o.t===colr(at(k))))v+=1.2;for(const[dr,dc]of D4){if(ok(rr2+dr,cc+dc)){const s=G[rr2+dr][cc+dc];if(s&&s.t===-1&&(s.crate==null||s.crate===colr(at(k))))v+=s.crate!=null?3:2}}}
